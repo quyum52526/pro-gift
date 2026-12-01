@@ -2,17 +2,30 @@ import type { ProductCategory } from "@/types/product";
 
 export interface CategoryFaq {
   question: string;
+  /** May hold [text](/path) links; render with InlineText, use plainText for JSON-LD. */
   answer: string;
 }
 
 export interface CategoryContent {
   h1: string;
+  /** Meta title, under 60 characters. Defaults to "<h1> | Pro Gift". */
+  title?: string;
+  /** Breadcrumb label. Defaults to the category name. */
+  breadcrumb?: string;
   /** Meta description, 150-160 characters. */
   description: string;
   /** Short subtitle shown above the product grid, at most ~140 characters. */
   summary: string;
-  /** Full SEO paragraph, shown below the product grid. */
+  /** Full intro shown above the product grid in place of the clamped summary; may hold [text](/path) links. */
+  lead?: string;
+  /** Product grid heading. Defaults to the category name. */
+  gridHeading?: string;
+  /** Full SEO paragraph, shown below the product grid (below the FAQ when howToOrder is set). */
   intro: string;
+  /** Heading over the intro. Defaults to "About our <category name>". */
+  introHeading?: string;
+  /** Ordering steps, shown right below the product grid with gift box and WhatsApp buttons. */
+  howToOrder?: { title: string; text: string }[];
   faqs: CategoryFaq[];
 }
 
@@ -48,29 +61,51 @@ const CONTENT: Record<string, CategoryContent> = {
       },
     ],
   },
+  // The site's main "corporate gift box" landing page.
   "luxury-boxes": {
-    h1: "Corporate Gift Boxes in Bangladesh",
+    h1: "Corporate Gift Box in Bangladesh",
+    title: "Corporate Gift Box in Bangladesh | Custom Logo – Pro Gift",
+    breadcrumb: "Corporate Gift Box",
+    gridHeading: "Corporate Gift Boxes",
     description:
-      "Corporate gift boxes in Bangladesh, branded with your logo. Pick a ready box or build your own. Bulk orders, delivery nationwide, quotes on WhatsApp from Dhaka.",
+      "Customized corporate gift boxes with your company logo. Choose the box and curated items inside, delivered across Bangladesh from Dhaka. Order on WhatsApp.",
     summary:
-      "Logo-branded gift boxes for staff, clients and events. Pick a ready box or build your own. Delivered across Bangladesh.",
+      "Customized corporate gift boxes with your company logo, made in Dhaka and delivered across Bangladesh.",
+    lead:
+      "Pro Gift makes customized corporate gift boxes with your company logo in Dhaka and delivers across Bangladesh. You choose the box and the items inside, from [handcrafted leather gifts](/category/handcrafted-leather) to [tech and electronic gifts](/category/tech-electronic), and every product can carry your logo. Start with the boxes below or build your own.",
+    introHeading: "About our corporate gift boxes",
+    // Copy from before this became the landing page; "below" became "above" now that it sits under the grid.
     intro:
-      "Pro Gift supplies corporate gift boxes in Bangladesh for companies that want a gift which looks considered from the moment it is opened. Every corporate gift box can be finished with custom logo branding, so your brand is the first thing the recipient sees. Choose from the boxes below, or use our gift box builder to pick a box, add products from our catalogue and preview it with your logo before you ask for a quote. We take bulk corporate orders for employees, clients and events, and we deliver across Bangladesh from our base in Dhaka. Open any box to see its details, branding options and price range, then send us the product code on WhatsApp with your quantity and logo file. We will reply with a quote. If you have a custom combination in mind, share it with us on WhatsApp and we will help you put the right corporate gift box together.",
+      "Pro Gift supplies corporate gift boxes in Bangladesh for companies that want a gift which looks considered from the moment it is opened. Every corporate gift box can be finished with custom logo branding, so your brand is the first thing the recipient sees. Choose from the boxes above, or use our gift box builder to pick a box, add products from our catalogue and preview it with your logo before you ask for a quote. We take bulk corporate orders for employees, clients and events, and we deliver across Bangladesh from our base in Dhaka. Open any box to see its details, branding options and price range, then send us the product code on WhatsApp with your quantity and logo file. We will reply with a quote. If you have a custom combination in mind, share it with us on WhatsApp and we will help you put the right corporate gift box together.",
+    howToOrder: [
+      { title: "Choose a box", text: "Pick one of the boxes below or start in our gift box builder." },
+      { title: "Choose the items inside", text: "Fill the box with products from our catalogue." },
+      { title: "Add your logo", text: "Every product can be branded with your company logo." },
+      { title: "We deliver across Bangladesh", text: "Send us your box on WhatsApp and we deliver it from Dhaka." },
+    ],
     faqs: [
       {
-        question: "Can I choose what goes inside the gift box?",
+        question: "How much does a corporate gift box cost in Bangladesh?",
         answer:
-          "Yes. Use our gift box builder to pick a box and add products, then send the box to us on WhatsApp for a quote.",
+          "There is no fixed price: it depends on the items you choose, the box type and the logo branding. [Build your box](/gift-box) to see prices as you go, then send it to us on WhatsApp for a quote.",
       },
       {
-        question: "Can the gift box carry our company logo?",
-        answer:
-          "Yes. Our gift boxes come with custom logo branding. Share your logo file on WhatsApp and we will include it in your quote.",
+        question: "Can you add our company logo?",
+        answer: "Yes. Every product can be branded with your company logo.",
       },
       {
-        question: "Do you deliver corporate gift boxes across Bangladesh?",
+        question: "Do you deliver outside Dhaka?",
+        answer: "Yes. We are based in Dhaka and deliver across Bangladesh.",
+      },
+      {
+        question: "Can we choose the items inside the box?",
         answer:
-          "Yes. We are based in Dhaka and deliver across Bangladesh. For timing on your order, send us your requirements on WhatsApp.",
+          "Yes. Pick the box and every item inside it in our [gift box builder](/gift-box), or send us your list on WhatsApp.",
+      },
+      {
+        question: "How do we place a bulk order?",
+        answer:
+          "Send us your box, the items, the quantity and your logo file on WhatsApp, and we will reply with a quote. Our guide on [how to order logo-branded corporate gifts in Bangladesh](/blog/how-to-order-logo-branded-corporate-gifts-bangladesh) walks through each step.",
       },
     ],
   },

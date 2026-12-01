@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 
 import { getCategories, getProducts } from "@/data/products";
+import { InlineText, plainText } from "@/components/blog/inline-text";
 import { CatalogGrid, CatalogGridSkeleton } from "@/components/product/catalog-grid";
 import { WhatsAppIcon } from "@/components/product/whatsapp-icon";
 import { categoryContent } from "@/lib/catalog/category-content";
@@ -27,8 +28,8 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   const category = await findCategory(slug);
   if (!category) return {};
 
-  const { h1, description } = categoryContent(category);
-  const title = `${h1} | Pro Gift`;
+  const { h1, title: customTitle, description } = categoryContent(category);
+  const title = customTitle ?? `${h1} | Pro Gift`;
   const path = categoryHref(category.slug);
   return {
     title: { absolute: title },
@@ -70,13 +71,40 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
   const items = filterByCategory(products, category.slug);
   const whatsappUrl = buildCategoryWhatsAppUrl(category.name);
   const pageUrl = `${SITE_URL}${categoryHref(category.slug)}`;
+  const breadcrumbLabel = content.breadcrumb ?? category.name;
+
+  // Below the grid on most categories; below the FAQ when the page leads with ordering steps.
+  const aboutSection = (
+    <section
+      aria-labelledby="category-about"
+      className="mt-12 rounded-3xl border border-hairline bg-surface-tint p-6 sm:p-8 md:mt-14 md:p-10"
+    >
+      <div className="max-w-[820px]">
+        <h2 id="category-about" className="text-xl font-bold text-ink">
+          {content.introHeading ?? `About our ${category.name.toLowerCase()}`}
+        </h2>
+        <p className="mt-3 text-base leading-7 text-muted-foreground">{content.intro}</p>
+        {!content.howToOrder && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pg-btn mt-6 bg-whatsapp text-surface shadow-[0_5px_0_var(--color-whatsapp-dark)] hover:shadow-[0_8px_0_var(--color-whatsapp-dark)]"
+          >
+            <WhatsAppIcon className="size-5" />
+            Get a quote on WhatsApp
+          </a>
+        )}
+      </div>
+    </section>
+  );
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-      { "@type": "ListItem", position: 2, name: category.name, item: pageUrl },
+      { "@type": "ListItem", position: 2, name: breadcrumbLabel, item: pageUrl },
     ],
   };
   const faqJsonLd = {
@@ -85,7 +113,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
     mainEntity: content.faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
-      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      acceptedAnswer: { "@type": "Answer", text: plainText(faq.answer) },
     })),
   };
 
@@ -110,40 +138,64 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
             </li>
             <li className="min-w-0">
               <span aria-current="page" className="truncate text-ink">
-                {category.name}
+                {breadcrumbLabel}
               </span>
             </li>
           </ol>
         </nav>
 
-        {/* Kept short so the first row of products shows without scrolling; the full copy sits below the grid. */}
+        {/* Kept short so the first row of products shows without scrolling; the full copy sits below the grid.
+            A landing category (luxury-boxes) shows its 2-3 sentence lead in full instead. */}
         <header className="mt-2 flex max-w-[980px] flex-col gap-1">
           <h1 className="text-[clamp(22px,3vw,32px)] leading-[1.2] font-bold text-ink">{content.h1}</h1>
-          <p className="line-clamp-2 text-sm leading-6 text-muted-foreground md:text-base">{content.summary}</p>
+          {content.lead ? (
+            <p className="text-sm leading-6 text-muted-foreground md:text-base">
+              <InlineText text={content.lead} />
+            </p>
+          ) : (
+            <p className="line-clamp-2 text-sm leading-6 text-muted-foreground md:text-base">{content.summary}</p>
+          )}
         </header>
 
-        <CatalogGrid products={items} heading={category.name} className="mt-4" />
+        <CatalogGrid products={items} heading={content.gridHeading ?? category.name} className="mt-4" />
 
-        <section
-          aria-labelledby="category-about"
-          className="mt-12 rounded-3xl border border-hairline bg-surface-tint p-6 sm:p-8 md:mt-14 md:p-10"
-        >
-          <div className="max-w-[820px]">
-            <h2 id="category-about" className="text-xl font-bold text-ink">
-              About our {category.name.toLowerCase()}
+        {content.howToOrder ? (
+          <section
+            aria-labelledby="category-how-to-order"
+            className="mt-12 rounded-3xl border border-hairline bg-surface-tint p-6 sm:p-8 md:mt-14 md:p-10"
+          >
+            <h2 id="category-how-to-order" className="text-xl font-bold text-ink">
+              How to order your corporate gift box
             </h2>
-            <p className="mt-3 text-base leading-7 text-muted-foreground">{content.intro}</p>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pg-btn mt-6 bg-whatsapp text-surface shadow-[0_5px_0_var(--color-whatsapp-dark)] hover:shadow-[0_8px_0_var(--color-whatsapp-dark)]"
-            >
-              <WhatsAppIcon className="size-5" />
-              Get a quote on WhatsApp
-            </a>
-          </div>
-        </section>
+            <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {content.howToOrder.map((step, index) => (
+                <li key={step.title} className="rounded-2xl bg-surface p-5">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-teal text-sm font-bold text-surface">
+                    {index + 1}
+                  </span>
+                  <h3 className="mt-3 font-semibold text-ink">{step.title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link href="/gift-box" className="pg-btn pg-btn-teal">
+                Build your gift box
+              </Link>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pg-btn bg-whatsapp text-surface shadow-[0_5px_0_var(--color-whatsapp-dark)] hover:shadow-[0_8px_0_var(--color-whatsapp-dark)]"
+              >
+                <WhatsAppIcon className="size-5" />
+                Order on WhatsApp
+              </a>
+            </div>
+          </section>
+        ) : (
+          aboutSection
+        )}
 
         <section aria-labelledby="category-faq" className="mt-12 max-w-[820px] md:mt-14">
           <h2 id="category-faq" className="text-xl font-bold text-ink">
@@ -153,11 +205,15 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
             {content.faqs.map((faq) => (
               <div key={faq.question} className="rounded-2xl bg-surface-tint p-5">
                 <dt className="font-semibold text-ink">{faq.question}</dt>
-                <dd className="mt-2 text-sm leading-6 text-muted-foreground">{faq.answer}</dd>
+                <dd className="mt-2 text-sm leading-6 text-muted-foreground">
+                  <InlineText text={faq.answer} />
+                </dd>
               </div>
             ))}
           </dl>
         </section>
+
+        {content.howToOrder && aboutSection}
       </div>
     </>
   );

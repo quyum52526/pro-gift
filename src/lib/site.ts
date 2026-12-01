@@ -20,13 +20,16 @@ const SOCIAL_URLS = {
   linkedin: "https://www.linkedin.com/company/pro-gift-bd",
 } as const;
 
+/** Plain WhatsApp chat link, no prefilled message. */
+export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
+
 /** Icon-button rows in the footer, on /contact and in the mobile menu. WhatsApp is a chat link, so it is not in sameAs. */
 export const SOCIAL_LINKS = [
   { platform: "facebook", name: "Facebook", href: SOCIAL_URLS.facebook },
   { platform: "instagram", name: "Instagram", href: SOCIAL_URLS.instagram },
   { platform: "youtube", name: "YouTube", href: SOCIAL_URLS.youtube },
   { platform: "linkedin", name: "LinkedIn", href: SOCIAL_URLS.linkedin },
-  { platform: "whatsapp", name: "WhatsApp", href: `https://wa.me/${WHATSAPP_NUMBER}` },
+  { platform: "whatsapp", name: "WhatsApp", href: WHATSAPP_URL },
 ] as const;
 
 export type SocialPlatform = (typeof SOCIAL_LINKS)[number]["platform"];
