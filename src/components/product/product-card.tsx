@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Eye } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -36,15 +37,23 @@ export function ProductCard({ product }: { product: Product }) {
                 Quick view
               </span>
             </div>
-            <div className="px-4 pt-4">
-              <p className="font-mono text-xs text-muted-foreground">{product.code}</p>
-              <h3 className="mt-1 line-clamp-1 font-semibold text-ink">{product.name}</h3>
-              <p className="mt-1 text-sm font-medium text-teal">
-                {formatPriceRange(product.priceRange.min, product.priceRange.max)}
-              </p>
-            </div>
           </button>
         </DialogTrigger>
+        {/* A real <a href> to the product page, so crawlers can follow it (the dialog's link only renders when open). */}
+        <div className="px-4 pt-4">
+          <p className="font-mono text-xs text-muted-foreground">{product.code}</p>
+          <h3 className="mt-1 line-clamp-1 font-semibold text-ink">
+            <Link
+              href={`/products/${product.slug}`}
+              className="rounded-sm transition-colors hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {product.name}
+            </Link>
+          </h3>
+          <p className="mt-1 text-sm font-medium text-teal">
+            {formatPriceRange(product.priceRange.min, product.priceRange.max)}
+          </p>
+        </div>
         <div className="mt-auto p-4 pt-3">
           <Button asChild variant="whatsapp" size="sm" className="w-full">
             <a

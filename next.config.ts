@@ -9,6 +9,16 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "5mb",
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/blog/year-end-new-year",
+        destination: "/blog/year-end-new-year-corporate-gift-ideas-bangladesh",
+        // Explicit 301 (`permanent: true` would emit 308).
+        statusCode: 301,
+      },
+    ];
+  },
   images: {
     // Supabase Storage public buckets (product images uploaded from /admin).
     remotePatterns: [

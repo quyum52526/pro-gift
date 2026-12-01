@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 
 import { blogHref, getAllPosts } from "@/content/blog";
 import { getCategories, getProducts } from "@/data/products";
@@ -7,6 +8,9 @@ import { SITE_URL, absoluteUrl } from "@/lib/site";
 
 /** Lists indexable pages only. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // sitemap.ts is otherwise frozen at build time, so products added after a deploy never appeared.
+  // Rendering per request still reads the cached catalogue, which admin saves refresh via updateTag.
+  await connection();
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const posts = getAllPosts();
 

@@ -97,7 +97,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
           className="mx-auto w-full max-w-7xl px-4 pb-28 md:px-8 md:pb-16"
         >
           <h2 id="related-heading" className="text-2xl font-bold tracking-tight text-ink">
-            You might also like
+            Related products
           </h2>
           <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
             {related.map((item) => (

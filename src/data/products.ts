@@ -61,11 +61,15 @@ export async function getProductBySlug(slug: string): Promise<Product | undefine
   return products.find((product) => product.slug === slug);
 }
 
+/** Up to `limit` other products from the same category: the primary category first, then its other categories. */
 export async function getRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
   const others = (await getProducts()).filter((p) => p.slug !== product.slug);
-  // Products sharing any category first, then the rest.
-  const shares = (other: Product) => product.categories.some((category) => inCategory(other, category.slug));
-  const sameCategory = others.filter(shares);
-  const rest = others.filter((other) => !shares(other));
-  return [...sameCategory, ...rest].slice(0, limit);
+  const related: Product[] = [];
+  for (const category of product.categories) {
+    for (const other of others) {
+      if (related.length === limit) return related;
+      if (inCategory(other, category.slug) && !related.includes(other)) related.push(other);
+    }
+  }
+  return related;
 }
