@@ -87,6 +87,9 @@ export async function SiteFooter() {
             <Link href="/contact" className="pg-flink self-start font-semibold">
               Contact
             </Link>
+            <Link href="/corporate-gifts-chittagong" className="pg-flink self-start font-semibold">
+              Corporate gifts in Chittagong
+            </Link>
             <SocialLinks tone="dark" className="-ml-0.5 mt-1" />
           </div>
 

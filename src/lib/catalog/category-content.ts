@@ -24,6 +24,8 @@ export interface CategoryContent {
   intro: string;
   /** Heading over the intro. Defaults to "About our <category name>". */
   introHeading?: string;
+  /** Short list under the intro, e.g. the item types the category actually stocks. */
+  highlights?: { heading: string; items: string[] };
   /** Ordering steps, shown right below the product grid with gift box and WhatsApp buttons. */
   howToOrder?: { title: string; text: string }[];
   faqs: CategoryFaq[];
@@ -34,6 +36,14 @@ export interface CategoryContent {
  * bulk corporate orders, delivery across Bangladesh, quotes on WhatsApp, based in Dhaka.
  * No years, clients, delivery times, minimum quantities, discounts or prices.
  */
+/** Gift box ordering steps: on /category/luxury-boxes and /corporate-gifts-chittagong. */
+export const GIFT_BOX_ORDER_STEPS: { title: string; text: string }[] = [
+  { title: "Choose a box", text: "Pick one of the boxes below or start in our gift box builder." },
+  { title: "Choose the items inside", text: "Fill the box with products from our catalogue." },
+  { title: "Add your logo", text: "Every product can be branded with your company logo." },
+  { title: "We deliver across Bangladesh", text: "Send us your box on WhatsApp and we deliver it from Dhaka." },
+];
+
 const CONTENT: Record<string, CategoryContent> = {
   "awards-crests": {
     h1: "Corporate Crests & Awards in Bangladesh",
@@ -77,12 +87,7 @@ const CONTENT: Record<string, CategoryContent> = {
     // Copy from before this became the landing page; "below" became "above" now that it sits under the grid.
     intro:
       "Pro Gift supplies corporate gift boxes in Bangladesh for companies that want a gift which looks considered from the moment it is opened. Every corporate gift box can be finished with custom logo branding, so your brand is the first thing the recipient sees. Choose from the boxes above, or use our gift box builder to pick a box, add products from our catalogue and preview it with your logo before you ask for a quote. We take bulk corporate orders for employees, clients and events, and we deliver across Bangladesh from our base in Dhaka. Open any box to see its details, branding options and price range, then send us the product code on WhatsApp with your quantity and logo file. We will reply with a quote. If you have a custom combination in mind, share it with us on WhatsApp and we will help you put the right corporate gift box together.",
-    howToOrder: [
-      { title: "Choose a box", text: "Pick one of the boxes below or start in our gift box builder." },
-      { title: "Choose the items inside", text: "Fill the box with products from our catalogue." },
-      { title: "Add your logo", text: "Every product can be branded with your company logo." },
-      { title: "We deliver across Bangladesh", text: "Send us your box on WhatsApp and we deliver it from Dhaka." },
-    ],
+    howToOrder: GIFT_BOX_ORDER_STEPS,
     faqs: [
       {
         question: "How much does a corporate gift box cost in Bangladesh?",
@@ -142,7 +147,16 @@ const CONTENT: Record<string, CategoryContent> = {
     summary:
       "Mugs and promotional items printed with your logo for events and campaigns. Bulk orders, delivered across Bangladesh.",
     intro:
-      "Pro Gift supplies promotional items in Bangladesh that carry your logo to events, campaigns, trade shows and office desks. Useful promotional items such as mugs keep your brand in daily view, and every item in this range can be finished with custom logo branding to match your company identity. We take bulk corporate orders for marketing teams, product launches, conferences and staff giveaways, and we deliver across Bangladesh from our base in Dhaka. Browse the promotional items below and open any product to see its details, branding options and price range. When you have found what you need, send us the product code on WhatsApp together with your quantity and logo file, and we will reply with a quote. If you are comparing a few promotional items for one campaign, list them in a single WhatsApp message and we will quote them together, so you can choose the mix that suits your budget and audience.",
+      "Pro Gift supplies promotional gift items in Bangladesh that carry your logo to events, campaigns, trade shows and office desks. Useful promotional gift items such as mugs keep your brand in daily view, and every item in this range can be finished with custom logo branding to match your company identity. We take bulk corporate orders for marketing teams, product launches, conferences and staff giveaways, and we deliver across Bangladesh from our base in Dhaka. Browse the promotional items below and open any product to see its details, branding options and price range. When you have found what you need, send us the product code on WhatsApp together with your quantity and logo file, and we will reply with a quote. If you are comparing a few promotional items for one campaign, list them in a single WhatsApp message and we will quote them together, so you can choose the mix that suits your budget and audience.",
+    // Item types taken from the products filed under this category.
+    highlights: {
+      heading: "Promotional gift items we supply",
+      items: [
+        "Logo-printed ceramic mugs",
+        "Thermal water bottles and steel vacuum tumblers",
+        "Branded wall clocks, including full-colour printed dials",
+      ],
+    },
     faqs: [
       {
         question: "Can you print our logo on promotional items?",

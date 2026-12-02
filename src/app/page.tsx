@@ -96,8 +96,9 @@ export default async function Home() {
           </h2>
           <div className="mt-4 flex flex-col gap-4 text-base leading-7 text-muted-foreground">
             <p>
-              Pro Gift is a corporate gift shop in Dhaka, based at A K Complex, 19 Green Road, Dhanmondi. We supply
-              corporate gifts with custom logo branding, so every item you order can carry your company logo.
+              Pro Gift is a corporate gift shop in Dhaka, based at A K Complex, 19 Green Road, Dhanmondi. As a
+              corporate gift items supplier, we provide corporate gifts with custom logo branding, so every item you
+              order can carry your company logo.
             </p>
             <p>
               Our range covers{" "}
@@ -117,7 +118,12 @@ export default async function Home() {
               compare options and tell us exactly what you want.
             </p>
             <p>
-              We handle bulk corporate orders and deliver across Dhaka and to all of Bangladesh. To start, browse the
+              We handle bulk corporate orders and deliver across Dhaka and to all of Bangladesh. Based in Chattogram? See
+              our{" "}
+              <Link href="/corporate-gifts-chittagong" className={textLink}>
+                corporate gifts in Chittagong
+              </Link>{" "}
+              page. To start, browse the
               catalog above, note the product codes you like, and send them with your quantity and logo. Quotes are
               given on{" "}
               <a href={buildGeneralWhatsAppUrl()} target="_blank" rel="noopener noreferrer" className={textLink}>

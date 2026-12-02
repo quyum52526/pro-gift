@@ -84,6 +84,16 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
           {content.introHeading ?? `About our ${category.name.toLowerCase()}`}
         </h2>
         <p className="mt-3 text-base leading-7 text-muted-foreground">{content.intro}</p>
+        {content.highlights && (
+          <>
+            <h3 className="mt-6 font-semibold text-ink">{content.highlights.heading}</h3>
+            <ul className="mt-3 grid list-disc gap-x-8 gap-y-1.5 pl-5 text-base leading-7 text-muted-foreground sm:grid-cols-2">
+              {content.highlights.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </>
+        )}
         {!content.howToOrder && (
           <a
             href={whatsappUrl}
