@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { MOQ_STATEMENT, STANDARD_MOQ } from "@/lib/catalog/order-policy";
 import { cn, formatPriceRange } from "@/lib/utils";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
@@ -56,7 +57,8 @@ export interface ProductDetailPageProps {
 export function ProductDetailPage({ product, breadcrumbs, productUrl }: ProductDetailPageProps) {
   const [imageIndex, setImageIndex] = React.useState(0);
   const [logo, setLogo] = React.useState<LogoMockupState | null>(null);
-  const [quantity, setQuantity] = React.useState(product.moq);
+  // Starts at the standard minimum; any quantity from 1 can be requested.
+  const [quantity, setQuantity] = React.useState(STANDARD_MOQ);
 
   const priceLabel = formatPriceRange(product.priceRange.min, product.priceRange.max);
   const whatsappUrl = buildWhatsAppUrl(product, {
@@ -156,7 +158,7 @@ export function ProductDetailPage({ product, breadcrumbs, productUrl }: ProductD
             </p>
 
             <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end">
-              <QuantityStepper value={quantity} min={product.moq} onChange={setQuantity} />
+              <QuantityStepper value={quantity} min={1} onChange={setQuantity} />
               <Button asChild variant="whatsapp" size="lg" className="flex-1">
                 <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                   <WhatsAppIcon className="h-5 w-5" />
@@ -165,7 +167,7 @@ export function ProductDetailPage({ product, breadcrumbs, productUrl }: ProductD
               </Button>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Minimum order {product.moq} pcs · We usually reply within 30 minutes (10am–8pm).
+              {MOQ_STATEMENT} We usually reply within 30 minutes (10am–8pm).
             </p>
           </div>
 

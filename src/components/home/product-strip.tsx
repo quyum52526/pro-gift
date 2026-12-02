@@ -6,7 +6,7 @@ import type { Product } from "@/types/product";
 /** Items per half of the loop: 24 × 120px ≈ 2880px, wider than a 2560px screen, so no gap shows. */
 const MIN_ITEMS = 24;
 
-function StripThumb({ product, hidden = false }: { product: Product; hidden?: boolean }) {
+function StripThumb({ product, hidden = false, first = false }: { product: Product; hidden?: boolean; first?: boolean }) {
   const cover = product.images[0];
   if (!cover) return null;
   return (
@@ -18,7 +18,15 @@ function StripThumb({ product, hidden = false }: { product: Product; hidden?: bo
     >
       <span className="pg-pimg relative block overflow-hidden">
         {/* Zoomed in to trim the empty backdrop; the box clips the rest, and the product stays whole. */}
-        <Image src={cover.src} alt={cover.alt} fill sizes="128px" className="origin-[50%_32%] scale-[1.15] object-cover" />
+        {/* The first thumb is the first product photo in view, so it is preloaded instead of lazy-loaded. */}
+        <Image
+          src={cover.src}
+          alt={cover.alt}
+          fill
+          sizes="128px"
+          preload={first}
+          className="origin-[50%_32%] scale-[1.15] object-cover"
+        />
       </span>
     </a>
   );
@@ -39,7 +47,12 @@ export function ProductStrip({ products }: { products: Product[] }) {
         <div className="pg-pstrip py-2">
           <div className="flex gap-4 pr-4">
             {items.map((product, index) => (
-              <StripThumb key={`${product.slug}-${index}`} product={product} hidden={index >= withImages.length} />
+              <StripThumb
+                key={`${product.slug}-${index}`}
+                product={product}
+                hidden={index >= withImages.length}
+                first={index === 0}
+              />
             ))}
           </div>
           <div className="flex gap-4 pr-4" aria-hidden>

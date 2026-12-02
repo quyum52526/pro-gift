@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
         // Explicit 301 (`permanent: true` would emit 308).
         statusCode: 301,
       },
+      {
+        // Duplicate diary, hidden from the storefront (HIDDEN_PRODUCT_SLUGS in src/data/products.ts).
+        source: "/products/executive-leather-diary-02",
+        destination: "/products/executive-leather-diary",
+        statusCode: 301,
+      },
     ];
   },
   images: {

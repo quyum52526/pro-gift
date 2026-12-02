@@ -3,7 +3,9 @@ import { rowCategories, type ProductRow } from "./types";
 
 const LEAD_TIME_LABEL = "Lead time";
 
-const UNCATEGORISED = { name: "Uncategorised", slug: "uncategorised" };
+/** Placeholder category for products filed under none; it has no category page. */
+export const UNCATEGORISED_SLUG = "uncategorised";
+const UNCATEGORISED = { name: "Uncategorised", slug: UNCATEGORISED_SLUG };
 
 function categoriesOf(row: ProductRow): Product["categories"] {
   const categories = rowCategories(row).map(({ name, slug }) => ({ name, slug }));

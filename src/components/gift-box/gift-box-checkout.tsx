@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Pencil } from "lucide-react";
 
 import { WhatsAppIcon } from "@/components/product/whatsapp-icon";
+import { MOQ_STATEMENT } from "@/lib/catalog/order-policy";
 import { summarizeGiftBox, type GiftItem } from "@/lib/gift-box/catalog";
 import { useGiftBoxConfig } from "@/lib/gift-box/store";
 import { formatBDT } from "@/lib/utils";
@@ -95,7 +96,7 @@ export function GiftBoxCheckout({ catalogue }: { catalogue: GiftItem[] }) {
             <WhatsAppIcon className="h-5 w-5" /> Place order on WhatsApp
           </a>
           <p className="mt-3 text-xs text-muted-foreground">
-            Based on starting prices. We confirm the final price, minimum order and delivery time on WhatsApp.
+            Based on starting prices. {MOQ_STATEMENT} We confirm the final price and delivery time on WhatsApp.
             {config.logo && " Please attach your logo file to the chat, as it can't be sent automatically."}
           </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">

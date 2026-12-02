@@ -7,6 +7,7 @@ import { ArrowLeft, Check, ImageUp, Minus, Plus, Trash2 } from "lucide-react";
 
 import { WhatsAppIcon } from "@/components/product/whatsapp-icon";
 import { Button } from "@/components/ui/button";
+import { MOQ_STATEMENT } from "@/lib/catalog/order-policy";
 import { GIFT_BOXES, summarizeGiftBox, type GiftItem } from "@/lib/gift-box/catalog";
 import {
   changeGiftItemQuantity,
@@ -216,7 +217,7 @@ export function GiftBoxBuilder({ catalogue }: { catalogue: GiftItem[] }) {
               </span>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Based on starting prices. The final price depends on quantity and branding.
+              Based on starting prices. The final price depends on quantity and branding. {MOQ_STATEMENT}
             </p>
             {itemCount === 0 ? (
               <>
@@ -358,7 +359,6 @@ function GiftItemCard({ item, quantity, isFull, logoUrl }: GiftItemCardProps) {
         <GiftItemThumbnail item={item} logoUrl={logoUrl} />
         <h3 className="mt-2 font-semibold text-ink">{item.name}</h3>
         <p className="line-clamp-2 text-xs text-muted-foreground">{item.description}</p>
-        {item.moq > 1 && <p className="mt-1 text-xs text-muted-foreground">Min. order {item.moq} pcs</p>}
       </div>
       <div className="mt-2 space-y-1.5">
         <span className="block font-semibold text-teal">

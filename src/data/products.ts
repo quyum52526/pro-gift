@@ -26,8 +26,18 @@ export async function getProducts(): Promise<Product[]> {
     .overrideTypes<ProductRow[], { merge: false }>();
 
   if (error) throw new Error(`Failed to load products: ${error.message}`);
-  return data.map(rowToProduct);
+  return data.filter((row) => !HIDDEN_PRODUCT_SLUGS.has(row.slug)).map(rowToProduct);
 }
+
+/**
+ * Products kept in Supabase (and in /admin) but left off the storefront: home, category pages,
+ * /products, the gift box builder, related products and the sitemap. The products table has no
+ * published flag, so the list lives here. Each slug should also have a redirect in next.config.ts.
+ */
+const HIDDEN_PRODUCT_SLUGS = new Set([
+  // Duplicate of executive-leather-diary; 301-redirected there.
+  "executive-leather-diary-02",
+]);
 
 /**
  * Products the admin marked available for the gift box builder, with a photo.

@@ -1,14 +1,15 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { getProductBySlug, getProducts, getRelatedProducts } from "@/data/products";
 import { categoryHref, primaryCategory } from "@/lib/catalog/category-filter";
+import { UNCATEGORISED_SLUG } from "@/lib/catalog/map";
+import { productTitle } from "@/lib/catalog/product-title";
 import { DEFAULT_OG_IMAGE, OPEN_GRAPH_DEFAULTS, SITE_URL, absoluteUrl } from "@/lib/site";
 import { formatPriceRange } from "@/lib/utils";
 import { ProductDetailPage } from "@/components/product/product-detail-page";
 import { ProductCard } from "@/components/product/product-card";
-import { ProductDetailSkeleton } from "@/components/product/product-detail-skeleton";
+import type { Product } from "@/types/product";
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -25,7 +26,8 @@ export async function generateMetadata({
   const price = formatPriceRange(product.priceRange.min, product.priceRange.max);
   const image = product.images.at(0);
   return {
-    title: `${product.name} (${product.code})`,
+    // absolute: productTitle adds the "| Pro Gift" suffix itself, only when it fits.
+    title: { absolute: productTitle(product.name) },
     description: `${product.shortDescription} Price range ${price}. Custom logo branding available.`,
     alternates: { canonical: `/products/${product.slug}` },
     openGraph: {
@@ -38,26 +40,41 @@ export async function generateMetadata({
   };
 }
 
-export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
-  // Slug-dependent work suspends inside the boundary so client navigations stay instant.
-  return (
-    <main className="flex-1">
-      <Suspense fallback={<ProductDetailSkeleton />}>
-        <ProductContent params={params} />
-      </Suspense>
-    </main>
-  );
-}
-
-async function ProductContent({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
+  // Resolved outside any <Suspense>: an unknown slug calls notFound() before the response
+  // starts streaming, so it gets a real HTTP 404 instead of a 200 with noindex. Without Partial
+  // Prefetching this also lets Next.js store an ISR entry for products added after the build.
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
+  return (
+    <main className="flex-1">
+      <ProductContent product={product} />
+    </main>
+  );
+}
+
+async function ProductContent({ product }: { product: Product }) {
   const related = await getRelatedProducts(product);
   const productUrl = `${SITE_URL}/products/${product.slug}`;
+  const category = primaryCategory(product);
+  // A product with no category gets a placeholder that has no page, so its crumb is left out.
+  const trail = [
+    { name: "Home", item: `${SITE_URL}/` },
+    ...(category.slug === UNCATEGORISED_SLUG
+      ? []
+      : [{ name: category.name, item: `${SITE_URL}${categoryHref(category.slug)}` }]),
+    { name: product.name, item: productUrl },
+  ];
 
-  const jsonLd = {
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, ...crumb })),
+  };
+
+  const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
@@ -70,23 +87,28 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
       priceCurrency: "BDT",
       lowPrice: product.priceRange.min,
       highPrice: product.priceRange.max,
+      // Every item is branded per order. Schema only: no stock status is shown on the page.
+      availability: "https://schema.org/MadeToOrder",
       url: productUrl,
     },
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      {[productJsonLd, breadcrumbJsonLd].map((jsonLd) => (
+        <script
+          key={jsonLd["@type"]}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+      ))}
 
       <ProductDetailPage
         product={product}
         productUrl={productUrl}
         breadcrumbs={[
           { label: "Home", href: "/" },
-          { label: primaryCategory(product).name, href: categoryHref(primaryCategory(product).slug) },
+          { label: category.name, href: categoryHref(category.slug) },
           { label: product.name },
         ]}
       />

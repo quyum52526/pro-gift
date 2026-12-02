@@ -61,7 +61,8 @@ function CardThumb({ product }: { product: Product }) {
           {icon}
         </svg>
       ) : (
-        cover && <Image src={cover.src} alt={cover.alt} fill sizes="46px" className="object-cover" />
+        // Above the fold in the hero, so not lazy-loaded.
+        cover && <Image src={cover.src} alt={cover.alt} fill sizes="46px" loading="eager" className="object-cover" />
       )}
     </div>
   );

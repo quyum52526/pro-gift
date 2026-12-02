@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Clock, Package, Rotate3d } from "lucide-react";
 
+import { MOQ_STATEMENT, STANDARD_MOQ } from "@/lib/catalog/order-policy";
 import { cn, formatPriceRange } from "@/lib/utils";
 import { buildQuickInquiryUrl } from "@/lib/whatsapp";
 import { Badge } from "@/components/ui/badge";
@@ -264,7 +265,7 @@ export function ProductQuickView({ product }: { product: Product }) {
                   <Package className="h-3 w-3 text-gold-deep" aria-hidden />
                   MOQ
                 </dt>
-                <dd className="font-semibold text-ink">{product.moq} pcs</dd>
+                <dd className="font-semibold text-ink">{STANDARD_MOQ} pcs standard</dd>
               </div>
               {leadTime && (
                 <div className="rounded-lg bg-surface px-2.5 py-1.5">
@@ -293,7 +294,7 @@ export function ProductQuickView({ product }: { product: Product }) {
           </div>
 
           <p className="text-[11px] leading-snug text-muted-foreground">
-            Final price depends on quantity, branding and packaging.
+            Final price depends on quantity, branding and packaging. {MOQ_STATEMENT}
           </p>
         </aside>
       </div>
