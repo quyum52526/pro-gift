@@ -40,6 +40,8 @@ export interface ProductRow {
   specs: ProductSpec[];
   branding_methods: string[];
   available_for_gift_box: boolean;
+  /** Added by 20261202000000_pro_gift_show_on_chittagong.sql; absent until that migration runs. */
+  show_on_chittagong?: boolean;
   images: StoredImage[];
   created_at: string;
   updated_at: string;

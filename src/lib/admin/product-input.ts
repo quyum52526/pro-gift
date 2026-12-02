@@ -23,6 +23,7 @@ export interface ProductInput {
   specs: ProductSpec[];
   branding_methods: string[];
   available_for_gift_box: boolean;
+  show_on_chittagong: boolean;
   images: StoredImage[];
 }
 
@@ -192,6 +193,7 @@ export function parseProductForm(formData: FormData): ParseResult {
       branding_methods,
       // Unchecked checkboxes aren't submitted, so absence means "no".
       available_for_gift_box: formData.get("available_for_gift_box") === "on",
+      show_on_chittagong: formData.get("show_on_chittagong") === "on",
       images: images!,
     },
     categoryIds,

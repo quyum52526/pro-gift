@@ -284,6 +284,22 @@ export function ProductForm({ categories, product, defaultCategoryId, existingCo
             </span>
           </span>
         </label>
+        {/* A display flag, not a category: it never shows in the category menu. */}
+        <label className="mt-4 flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            name="show_on_chittagong"
+            defaultChecked={product?.show_on_chittagong ?? false}
+            aria-describedby="show_on_chittagong-hint"
+            className="mt-0.5 h-4 w-4 accent-teal"
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-sm font-medium text-ink">Show on Chittagong page</span>
+            <span id="show_on_chittagong-hint" className="text-xs text-muted-foreground">
+              Lists it under &ldquo;Popular corporate gifts in Chittagong&rdquo; on /corporate-gifts-chittagong.
+            </span>
+          </span>
+        </label>
       </FormSection>
 
       <FormSection title="Media" description="Product photos and the 360° / demo video.">

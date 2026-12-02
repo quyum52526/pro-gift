@@ -45,6 +45,8 @@ export function rowToProduct(row: ProductRow): Product {
     specs,
     brandingMethods: row.branding_methods,
     availableForGiftBox: row.available_for_gift_box,
+    // Missing column (migration not run yet) reads as false.
+    showOnChittagong: row.show_on_chittagong === true,
     updatedAt: row.updated_at,
   };
 }

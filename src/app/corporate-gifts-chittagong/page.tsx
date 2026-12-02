@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-import { getCategories } from "@/data/products";
+import { getCategories, getProducts } from "@/data/products";
+import { ProductCard } from "@/components/product/product-card";
 import { WhatsAppIcon } from "@/components/product/whatsapp-icon";
 import { GIFT_BOX_ORDER_STEPS, categoryContent } from "@/lib/catalog/category-content";
 import { categoryHref } from "@/lib/catalog/category-filter";
@@ -106,7 +107,12 @@ const whatsappButton =
 
 export default async function CorporateGiftsChittagongPage() {
   // Same fallback as the header: an outage only drops the category links.
-  const categories = await getCategories().catch(() => []);
+  const [categories, products] = await Promise.all([
+    getCategories().catch(() => []),
+    getProducts().catch(() => []),
+  ]);
+  // Ticked with "Show on Chittagong page" in /admin; the section hides when none are.
+  const featured = products.filter((product) => product.showOnChittagong);
   const whatsappUrl = buildGeneralWhatsAppUrl();
 
   return (
@@ -190,6 +196,20 @@ export default async function CorporateGiftsChittagongPage() {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {featured.length > 0 && (
+          <section aria-labelledby="ctg-popular" className="mt-12 md:mt-14">
+            <h2 id="ctg-popular" className="text-xl font-bold text-ink">
+              Popular corporate gifts in Chittagong
+            </h2>
+            {/* ProductCard links each product with a plain <a href> to its page. */}
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {featured.map((product) => (
+                <ProductCard key={product.slug} product={product} />
+              ))}
+            </div>
           </section>
         )}
 

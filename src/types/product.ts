@@ -57,6 +57,8 @@ export interface Product {
   brandingMethods: string[];
   /** Whether the gift box builder offers it as an item to put inside a box. */
   availableForGiftBox: boolean;
+  /** Listed in the "Popular corporate gifts in Chittagong" grid on /corporate-gifts-chittagong. */
+  showOnChittagong: boolean;
   /** ISO timestamp of the last edit. */
   updatedAt: string;
 }

@@ -12,7 +12,7 @@ import {
   type ActionState,
   type UploadResult,
 } from "@/lib/admin/form-state";
-import { parsePriceRange, parseProductForm, slugify } from "@/lib/admin/product-input";
+import { parsePriceRange, parseProductForm, slugify, type ProductInput } from "@/lib/admin/product-input";
 import type { StoredImage } from "@/lib/catalog/types";
 import { PRODUCT_IMAGES_BUCKET, PRODUCT_IMAGES_PUBLIC_PREFIX } from "@/lib/supabase/config";
 
@@ -66,6 +66,8 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
   const { data: input, categoryIds } = parsed;
   const id = formData.get("id");
   let productId: string;
+  /** True when "Show on Chittagong page" was ticked but the column doesn't exist yet. */
+  let chittagongSkipped = false;
 
   if (typeof id === "string" && id) {
     const { data: existing, error: readError } = await admin.supabase
@@ -76,7 +78,11 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
     if (readError || !existing) return { status: "error", message: "This product no longer exists." };
 
     // Slug stays fixed on edit so shared product links keep working.
-    const { error } = await admin.supabase.from("products").update(input).eq("id", id);
+    let { error } = await admin.supabase.from("products").update(input).eq("id", id);
+    if (error && isMissingChittagongColumn(error)) {
+      chittagongSkipped = input.show_on_chittagong;
+      ({ error } = await admin.supabase.from("products").update(withoutChittagong(input)).eq("id", id));
+    }
     if (error) {
       return error.code === "23505" ? uniqueViolation(error.message) : { status: "error", message: error.message };
     }
@@ -84,12 +90,19 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
     productId = id;
   } else {
     const slug = await uniqueSlug(admin, input.name, input.code);
-    const { data, error } = await admin.supabase
-      .from("products")
-      .insert({ ...input, slug })
-      .select("id")
-      .single<{ id: string }>();
-    if (error) {
+    const insert = (row: Partial<ProductInput>) =>
+      admin.supabase
+        .from("products")
+        .insert({ ...row, slug })
+        .select("id")
+        .single<{ id: string }>();
+    let { data, error } = await insert(input);
+    if (error && isMissingChittagongColumn(error)) {
+      chittagongSkipped = input.show_on_chittagong;
+      ({ data, error } = await insert(withoutChittagong(input)));
+    }
+    if (error || !data) {
+      if (!error) return { status: "error", message: "The product couldn't be saved." };
       return error.code === "23505" ? uniqueViolation(error.message) : { status: "error", message: error.message };
     }
     productId = data.id;
@@ -114,7 +127,28 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
   }
 
   refreshCatalogue();
+  if (chittagongSkipped) {
+    return {
+      status: "error",
+      message:
+        "Product saved, but \"Show on Chittagong page\" wasn't: run the show_on_chittagong migration in the Supabase SQL Editor, then tick it again by editing the product from the product list.",
+    };
+  }
   redirect(`/admin/products?saved=${encodeURIComponent(input.code)}`);
+}
+
+/**
+ * show_on_chittagong comes from a migration that may not have run yet. PostgREST then rejects
+ * the unknown column (PGRST204), and the save is retried without it.
+ */
+function isMissingChittagongColumn(error: { code?: string; message: string }): boolean {
+  return error.code === "PGRST204" && error.message.includes("show_on_chittagong");
+}
+
+function withoutChittagong(input: ProductInput): Partial<ProductInput> {
+  const rest: Partial<ProductInput> = { ...input };
+  delete rest.show_on_chittagong;
+  return rest;
 }
 
 export async function updatePriceRange(_prev: ActionState, formData: FormData): Promise<ActionState> {
