@@ -5,7 +5,7 @@ const post: BlogPost = {
   title: "Best Gift Items for Corporate Clients in Bangladesh",
   metaTitle: "10 Best Gift Items for Corporate Clients in Bangladesh",
   metaDescription:
-    "The best gift items for corporate clients in Bangladesh: tech sets, thermal bottles, leather diaries, pens and desk gifts with your logo. Tips on what to give and when.",
+    "Best gift items for corporate clients in Bangladesh: tech sets, thermal bottles, leather diaries, pens and desk gifts with your logo, plus when to give them.",
   excerpt:
     "10 gift items corporate clients in Bangladesh actually use, which gift fits which client, and when to send them.",
   publishedAt: "2026-12-03",
