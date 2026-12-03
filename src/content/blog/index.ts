@@ -1,5 +1,11 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
+import corporateGiftBoxIdeas from "./corporate-gift-box-ideas-bangladesh";
 import employeeClientGiftsBangla from "./corporate-gift-ideas-employees-clients-bangla";
 import corporateGiftShopDhaka from "./corporate-gift-shop-in-dhaka-guide";
+import giftItemsForClients from "./gift-items-for-corporate-clients-bangladesh";
 import howToOrderBrandedGifts from "./how-to-order-logo-branded-corporate-gifts-bangladesh";
 import type { BlogLang, BlogPost } from "./types";
 import yearEndGiftIdeas from "./year-end-new-year-corporate-gift-ideas-bangladesh";
@@ -7,7 +13,26 @@ import yearEndGiftIdeas from "./year-end-new-year-corporate-gift-ideas-banglades
 export type { BlogBlock, BlogFaq, BlogLang, BlogPost } from "./types";
 
 // Register each article file here, newest first: same-day posts keep this order.
-const POSTS: BlogPost[] = [corporateGiftShopDhaka, employeeClientGiftsBangla, howToOrderBrandedGifts, yearEndGiftIdeas];
+const POSTS: BlogPost[] = [
+  giftItemsForClients,
+  corporateGiftBoxIdeas,
+  corporateGiftShopDhaka,
+  employeeClientGiftsBangla,
+  howToOrderBrandedGifts,
+  yearEndGiftIdeas,
+].map(resolveCover);
+
+/**
+ * A post can name its cover before the image is added to /public. While the file is missing,
+ * the post uses the default share image instead of a broken image. Checked where /public is on
+ * disk (build and local dev); elsewhere the cover is kept as written.
+ */
+function resolveCover(post: BlogPost): BlogPost {
+  if (/^https?:\/\//.test(post.coverImage)) return post;
+  const publicDir = path.join(/* turbopackIgnore: true */ process.cwd(), "public");
+  if (!existsSync(publicDir) || existsSync(path.join(publicDir, post.coverImage))) return post;
+  return { ...post, coverImage: DEFAULT_OG_IMAGE.url, coverAlt: DEFAULT_OG_IMAGE.alt };
+}
 
 /** All articles, newest first. */
 export function getAllPosts(): BlogPost[] {

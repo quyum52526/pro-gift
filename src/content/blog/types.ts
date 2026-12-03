@@ -7,7 +7,9 @@ export type BlogBlock =
   | { type: "h3"; text: string }
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
-  | { type: "ol"; items: string[] };
+  | { type: "ol"; items: string[] }
+  /** Simple table: one header row, then body rows with the same number of cells. Cells support inline markup. */
+  | { type: "table"; head: string[]; rows: string[][] };
 
 export interface BlogFaq {
   question: string;

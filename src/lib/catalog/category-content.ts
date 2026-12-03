@@ -105,7 +105,7 @@ const CONTENT: Record<string, CategoryContent> = {
       {
         question: "Can we choose the items inside the box?",
         answer:
-          "Yes. Pick the box and every item inside it in our [gift box builder](/gift-box), or send us your list on WhatsApp.",
+          "Yes. Pick the box and every item inside it in our [gift box builder](/gift-box), or send us your list on WhatsApp. For inspiration, see our [corporate gift box ideas](/blog/corporate-gift-box-ideas-bangladesh).",
       },
       {
         question: "How do we place a bulk order?",

@@ -115,6 +115,34 @@ function Block({ block }: { block: BlogBlock }) {
         </List>
       );
     }
+    case "table":
+      return (
+        // Scrolls sideways on narrow screens instead of squeezing the columns.
+        <div className="overflow-x-auto rounded-2xl border border-hairline">
+          <table className="w-full min-w-[480px] border-collapse text-left text-sm leading-6">
+            <thead className="bg-surface-tint text-ink">
+              <tr>
+                {block.head.map((cell) => (
+                  <th key={cell} scope="col" className="px-4 py-3 font-semibold">
+                    <InlineText text={cell} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, rowIndex) => (
+                <tr key={rowIndex} className="border-t border-hairline">
+                  {row.map((cell, cellIndex) => (
+                    <td key={cellIndex} className={`px-4 py-3 ${cellIndex === 0 ? "font-medium text-ink" : ""}`}>
+                      <InlineText text={cell} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
   }
 }
 
