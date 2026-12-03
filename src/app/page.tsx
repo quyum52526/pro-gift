@@ -152,6 +152,18 @@ export default async function Home() {
             ))}
           </dl>
         </section>
+
+        <p className="mt-10 max-w-[820px] text-base leading-7 text-muted-foreground">
+          Planning gifts? Read our guides:{" "}
+          <Link href="/blog/corporate-gift-box-ideas-bangladesh" className={textLink}>
+            corporate gift box ideas
+          </Link>{" "}
+          and{" "}
+          <Link href="/blog/gift-items-for-corporate-clients-bangladesh" className={textLink}>
+            gift items for corporate clients
+          </Link>
+          .
+        </p>
       </div>
     </main>
   );

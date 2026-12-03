@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getProductBySlug, getProducts, getRelatedProducts } from "@/data/products";
@@ -113,21 +114,31 @@ async function ProductContent({ product }: { product: Product }) {
         ]}
       />
 
-      {related.length > 0 && (
-        <section
-          aria-labelledby="related-heading"
-          className="mx-auto w-full max-w-7xl px-4 pb-28 md:px-8 md:pb-16"
-        >
-          <h2 id="related-heading" className="text-2xl font-bold tracking-tight text-ink">
-            Related products
-          </h2>
-          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {related.map((item) => (
-              <ProductCard key={item.slug} product={item} />
-            ))}
-          </div>
-        </section>
-      )}
+      <div className="mx-auto w-full max-w-7xl px-4 pb-28 md:px-8 md:pb-16">
+        {related.length > 0 && (
+          <section aria-labelledby="related-heading">
+            <h2 id="related-heading" className="text-2xl font-bold tracking-tight text-ink">
+              Related products
+            </h2>
+            <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+              {related.map((item) => (
+                <ProductCard key={item.slug} product={item} />
+              ))}
+            </div>
+          </section>
+        )}
+        {/* On every product page, with or without related products. */}
+        <p className={`text-sm text-muted-foreground ${related.length > 0 ? "mt-8" : ""}`}>
+          Need ideas? See our guide to{" "}
+          <Link
+            href="/blog/gift-items-for-corporate-clients-bangladesh"
+            className="font-medium text-teal underline-offset-4 hover:underline"
+          >
+            gift items for corporate clients
+          </Link>
+          .
+        </p>
+      </div>
     </>
   );
 }

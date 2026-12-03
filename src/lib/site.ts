@@ -41,7 +41,7 @@ const displayUrl = (href: string) => href.replace(/^https:\/\/(www\.)?/, "");
 export const SITE_CONTACT = {
   whatsapp: { label: `+${WHATSAPP_NUMBER}` },
   phone: { href: "tel:+8801962434901", label: "+880 1962-434901" },
-  email: "quyum52526@gmail.com",
+  email: "info@progift.com.bd",
   website: { href: "https://www.progift.com.bd", label: "www.progift.com.bd" },
   facebook: { href: SOCIAL_URLS.facebook, label: displayUrl(SOCIAL_URLS.facebook) },
   linkedin: { href: SOCIAL_URLS.linkedin, label: displayUrl(SOCIAL_URLS.linkedin) },
