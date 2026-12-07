@@ -57,12 +57,19 @@ export default function BlogIndexPage() {
                     />
                   </Link>
                   <div className="flex flex-1 flex-col gap-3 p-5">
-                    <time
-                      dateTime={post.publishedAt}
-                      className={`text-xs font-semibold text-teal ${bn ? "" : "tracking-[0.08em] uppercase"}`}
-                    >
-                      {formatPostDate(post.publishedAt, lang)}
-                    </time>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {post.category && (
+                        <span className="rounded-full bg-surface-tint px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.06em] text-teal uppercase">
+                          {post.category}
+                        </span>
+                      )}
+                      <time
+                        dateTime={post.publishedAt}
+                        className={`text-xs font-semibold text-teal ${bn ? "" : "tracking-[0.08em] uppercase"}`}
+                      >
+                        {formatPostDate(post.publishedAt, lang)}
+                      </time>
+                    </div>
                     <h2 className="text-lg leading-snug font-bold text-ink">
                       <Link href={blogHref(post.slug)} className="transition-colors hover:text-teal">
                         {post.title}

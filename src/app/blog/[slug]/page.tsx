@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 
 import { getCategories } from "@/data/products";
+import { CorporateGiftInquiryForm } from "@/components/blog/corporate-gift-inquiry-form";
 import { InlineText, plainText } from "@/components/blog/inline-text";
 import { WhatsAppIcon } from "@/components/product/whatsapp-icon";
 import {
@@ -180,6 +181,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
     "@type": "BlogPosting",
     headline: post.title,
     description: post.metaDescription,
+    ...(post.category && { articleSection: post.category }),
     image: [absoluteUrl(post.coverImage)],
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
@@ -247,6 +249,13 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
         <div lang={bn ? "bn" : undefined} className={bn ? hindSiliguri.variable : undefined}>
           <article className="mt-6">
             <header className="flex flex-col gap-4">
+              {post.category && (
+                <span
+                  className={`inline-flex w-fit rounded-full bg-surface-tint px-3 py-1 text-xs font-semibold text-teal ${eyebrow}`}
+                >
+                  {post.category}
+                </span>
+              )}
               <h1
                 className={`text-[clamp(28px,4.2vw,40px)] font-bold text-ink ${bn ? "leading-[1.4]" : "leading-[1.2]"}`}
               >
@@ -316,19 +325,23 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
             </nav>
           )}
 
-          <aside className="mt-14 flex flex-col items-start gap-4 rounded-2xl bg-ink p-6 text-surface sm:p-8">
-            <h2 className="text-2xl leading-snug font-bold">{t.ctaHeading}</h2>
-            <p className="text-base leading-6">{t.ctaText}</p>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pg-btn mt-1 bg-whatsapp text-surface shadow-[0_5px_0_var(--color-whatsapp-dark)] hover:shadow-[0_8px_0_var(--color-whatsapp-dark)]"
-            >
-              <WhatsAppIcon className="size-5" />
-              {t.ctaButton}
-            </a>
-          </aside>
+          {post.showInquiryForm ? (
+            <CorporateGiftInquiryForm sourcePath={blogHref(post.slug)} />
+          ) : (
+            <aside className="mt-14 flex flex-col items-start gap-4 rounded-2xl bg-ink p-6 text-surface sm:p-8">
+              <h2 className="text-2xl leading-snug font-bold">{t.ctaHeading}</h2>
+              <p className="text-base leading-6">{t.ctaText}</p>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pg-btn mt-1 bg-whatsapp text-surface shadow-[0_5px_0_var(--color-whatsapp-dark)] hover:shadow-[0_8px_0_var(--color-whatsapp-dark)]"
+              >
+                <WhatsAppIcon className="size-5" />
+                {t.ctaButton}
+              </a>
+            </aside>
+          )}
         </div>
       </div>
     </main>

@@ -93,6 +93,39 @@ export function buildGiftBoxWhatsAppUrl(order: GiftBoxOrder): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
+export interface CorporateInquiryDetails {
+  companyName: string;
+  contactPerson: string;
+  phone: string;
+  deliveryArea: string;
+  categories: string[];
+  quantity: string;
+  budgetPerUnit?: string;
+  sourcePath?: string;
+}
+
+/** Formatted corporate gift inquiry from the blog quote form. */
+export function buildCorporateInquiryWhatsAppUrl(details: CorporateInquiryDetails): string {
+  const lines = [
+    "Hello Pro Gift! I'd like a corporate gift quote:",
+    "",
+    `Company: ${details.companyName}`,
+    `Contact: ${details.contactPerson}`,
+    `Phone / WhatsApp: ${details.phone}`,
+    `Delivery Area (Chattogram): ${details.deliveryArea}`,
+    `Gift Categories: ${details.categories.join(", ")}`,
+    `Estimated Quantity: ${details.quantity}`,
+  ];
+  if (details.budgetPerUnit?.trim()) {
+    lines.push(`Budget per Unit (BDT): ${details.budgetPerUnit.trim()}`);
+  }
+  if (details.sourcePath) {
+    lines.push(`Page: ${details.sourcePath}`);
+  }
+  lines.push("", "Please share options, sample availability, and a quotation. Thank you!");
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
 export function buildWhatsAppUrl(
   product: Pick<Product, "name" | "code">,
   options?: InquiryOptions,

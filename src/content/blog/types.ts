@@ -20,6 +20,8 @@ export type BlogLang = "en" | "bn";
 
 export interface BlogPost {
   slug: string;
+  /** Optional category label, e.g. "Buying Guide". */
+  category?: string;
   /** Article language. Defaults to "en". */
   lang?: BlogLang;
   title: string;
@@ -39,4 +41,6 @@ export interface BlogPost {
   faqs?: BlogFaq[];
   /** Category slugs linked under "Related categories". */
   relatedCategories?: string[];
+  /** Render the interactive corporate gift inquiry form at the bottom of the post. */
+  showInquiryForm?: boolean;
 }
