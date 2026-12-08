@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
+import bestChattogramSupplier from "./best-corporate-gifts-supplier-in-chattogram";
 import corporateGiftBoxIdeas from "./corporate-gift-box-ideas-bangladesh";
 import employeeClientGiftsBangla from "./corporate-gift-ideas-employees-clients-bangla";
 import corporateGiftShopDhaka from "./corporate-gift-shop-in-dhaka-guide";
@@ -15,6 +16,7 @@ export type { BlogBlock, BlogFaq, BlogLang, BlogPost } from "./types";
 
 // Register each article file here, newest first: same-day posts keep this order.
 const POSTS: BlogPost[] = [
+  bestChattogramSupplier,
   howToFindChattogramGifts,
   giftItemsForClients,
   corporateGiftBoxIdeas,
