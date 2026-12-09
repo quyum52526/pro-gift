@@ -6,6 +6,7 @@ import bestChattogramSupplier from "./best-corporate-gifts-supplier-in-chattogra
 import corporateGiftBoxIdeas from "./corporate-gift-box-ideas-bangladesh";
 import employeeClientGiftsBangla from "./corporate-gift-ideas-employees-clients-bangla";
 import corporateGiftShopDhaka from "./corporate-gift-shop-in-dhaka-guide";
+import corporateNewYearGiftSupplier2027 from "./corporate-new-year-gift-supplier-bangladesh-2027";
 import giftItemsForClients from "./gift-items-for-corporate-clients-bangladesh";
 import howToFindChattogramGifts from "./how-to-find-corporate-gift-items-in-chattogram";
 import howToOrderBrandedGifts from "./how-to-order-logo-branded-corporate-gifts-bangladesh";
@@ -16,6 +17,7 @@ export type { BlogBlock, BlogFaq, BlogLang, BlogPost } from "./types";
 
 // Register each article file here, newest first: same-day posts keep this order.
 const POSTS: BlogPost[] = [
+  corporateNewYearGiftSupplier2027,
   bestChattogramSupplier,
   howToFindChattogramGifts,
   giftItemsForClients,
