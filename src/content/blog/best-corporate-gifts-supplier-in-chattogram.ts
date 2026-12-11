@@ -11,9 +11,8 @@ const post: BlogPost = {
     "A checklist for judging a corporate gift supplier in Chittagong: sample checks, branding methods, MOQ, timelines, red flags and the questions to ask before you order.",
   publishedAt: "2026-12-08",
   updatedAt: "2026-12-11",
-  coverImage: "/images/blog/best-corporate-gifts-supplier-chattogram.jpg",
-  coverAlt:
-    "Best Corporate Gifts Supplier in Chittagong — Pro Gift custom-branded executive gift box, thermal flask, leather diary, crystal award, desk calendar, mug, and tote bags",
+  coverImage: "/blog/best-corporate-gifts-supplier-in-chattogram.jpg",
+  coverAlt: "Business people reviewing corporate gift samples at an office desk",
   body: [
     {
       type: "p",

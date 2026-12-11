@@ -11,9 +11,8 @@ const post: BlogPost = {
     "Corporate gift ideas for Chattogram companies, sorted by recipient, budget, industry and occasion, plus which branding method suits each material.",
   publishedAt: "2026-12-07",
   updatedAt: "2026-12-11",
-  coverImage: "/blog/chattogram-corporate-gifts-guide.jpg",
-  coverAlt:
-    "Pro Gift custom-branded corporate gift box, crystal award, welcome kit, and tote bags in Chattogram",
+  coverImage: "/blog/how-to-find-corporate-gift-items-in-chattogram.jpg",
+  coverAlt: "Assorted corporate gift items arranged by budget and occasion",
   body: [
     {
       type: "p",
