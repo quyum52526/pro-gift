@@ -41,6 +41,8 @@ export interface BlogPost {
   faqs?: BlogFaq[];
   /** Category slugs linked under "Related categories". */
   relatedCategories?: string[];
+  /** One closing sentence shown just above the quote form or WhatsApp CTA. Supports inline markup. */
+  closingLine?: string;
   /** Render the interactive corporate gift inquiry form at the bottom of the post. */
   showInquiryForm?: boolean;
 }

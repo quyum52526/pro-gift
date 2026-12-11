@@ -325,6 +325,13 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
             </nav>
           )}
 
+          {post.closingLine && (
+            // -mb-8 pulls the form/CTA (mt-14) closer so this line reads as its lead-in.
+            <p className="mt-14 -mb-8 text-base leading-7 font-semibold text-ink">
+              <InlineText text={post.closingLine} />
+            </p>
+          )}
+
           {post.showInquiryForm ? (
             <CorporateGiftInquiryForm sourcePath={blogHref(post.slug)} />
           ) : (
