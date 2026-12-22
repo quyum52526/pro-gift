@@ -11,6 +11,7 @@ import {
   OPEN_GRAPH_DEFAULTS,
   SITE_ADDRESS,
   SITE_CONTACT,
+  SITE_HOURS,
   SITE_NAME,
   SITE_URL,
   absoluteUrl,
@@ -73,10 +74,11 @@ export const metadata: Metadata = {
   verification: { google: "qVwkVl3vp95wCgz-StbA9o2KnE_14LfGV3x1K_yP_80" },
 };
 
-// Local business details for search engines. No openingHours on purpose.
+// Local business details for search engines.
 const STORE_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Store",
+  "@id": `${SITE_CONTACT.website.href}/#store`,
   name: SITE_NAME,
   url: SITE_CONTACT.website.href,
   logo: absoluteUrl("/brand/icon-512.png"),
@@ -92,6 +94,13 @@ const STORE_JSON_LD = {
     postalCode: SITE_ADDRESS.postalCode,
     addressCountry: SITE_ADDRESS.addressCountry,
   },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: SITE_ADDRESS.geo.latitude,
+    longitude: SITE_ADDRESS.geo.longitude,
+  },
+  hasMap: SITE_ADDRESS.mapsPlaceHref,
+  openingHoursSpecification: SITE_HOURS.specification,
   areaServed: SITE_CONTACT.areaServed,
   priceRange: "৳৳",
   sameAs: SITE_CONTACT.social,

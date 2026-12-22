@@ -5,7 +5,7 @@ import { cacheLife } from "next/cache";
 import { SocialLinks } from "@/components/ui/social-links";
 import { getCategories } from "@/data/products";
 import { categoryHref } from "@/lib/catalog/category-filter";
-import { SITE_ADDRESS, SITE_CONTACT } from "@/lib/site";
+import { SITE_ADDRESS, SITE_CONTACT, SITE_HOURS } from "@/lib/site";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
 import { BackToTop } from "./back-to-top";
 
@@ -81,6 +81,7 @@ export async function SiteFooter() {
               />
             </a>
             <p className="text-sm leading-5">Premium corporate gifts.</p>
+            <p className="text-sm leading-5 text-surface/80">{SITE_HOURS.label}</p>
             <Link href="/blog" className="pg-flink self-start font-semibold">
               Blog
             </Link>

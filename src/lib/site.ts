@@ -9,8 +9,33 @@ export const SITE_ADDRESS = {
   /** Exact text shown on the site. */
   full: "Level 7, Suite 2, A K Complex, 19 Green Road, Dhanmondi, Dhaka 1205, Bangladesh",
   mapsHref: "https://www.google.com/maps?q=Pro+Gift,+19+Green+Road,+Dhaka+1205",
+  mapsPlaceHref:
+    "https://www.google.com/maps/place/Pro+Gift/@23.7437768,90.3848058,17z/data=!4m7!3m6!1s0x3755b9455b11261b:0xb169ca1fa87a192a!8m2!3d23.7437768!4d90.3848058!10e2!16s%2Fg%2F11_02n2ky3",
   mapsEmbed: "https://www.google.com/maps?q=Pro+Gift,+19+Green+Road,+Dhaka+1205&output=embed",
+  geo: {
+    latitude: 23.7437768,
+    longitude: 90.3848058,
+  },
 } as const;
+
+/** Verified office hours shown on the site and in Store JSON-LD openingHoursSpecification. */
+export const SITE_HOURS = {
+  label: "Sat–Thu: 9:00 AM – 7:00 PM · Friday: Closed",
+  specification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+      opens: "09:00",
+      closes: "19:00",
+    },
+  ],
+} as const;
+
+/** Verified external business citations included in Store JSON-LD sameAs alongside social profiles. */
+const CITATION_URLS = [
+  "https://www.brownbook.net/business/56489056",
+  "https://www.openstreetmap.org/node/14511505425",
+] as const;
 
 /** Official social profiles. The single source for every social link on the site and the Store JSON-LD sameAs. */
 const SOCIAL_URLS = {
@@ -47,8 +72,8 @@ export const SITE_CONTACT = {
   linkedin: { href: SOCIAL_URLS.linkedin, label: displayUrl(SOCIAL_URLS.linkedin) },
   instagram: { href: SOCIAL_URLS.instagram, label: displayUrl(SOCIAL_URLS.instagram) },
   areaServed: "Bangladesh",
-  /** Store JSON-LD sameAs: profiles only. */
-  social: Object.values(SOCIAL_URLS),
+  /** Store JSON-LD sameAs: official social profiles and verified directory/map citations. */
+  social: [...Object.values(SOCIAL_URLS), ...CITATION_URLS],
 } as const;
 
 export const SITE_NAME = "Pro Gift";

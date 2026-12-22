@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { WhatsAppIcon } from "@/components/product/whatsapp-icon";
 import { SocialLinks } from "@/components/ui/social-links";
-import { DEFAULT_OG_IMAGE, OPEN_GRAPH_DEFAULTS, SITE_ADDRESS, SITE_CONTACT } from "@/lib/site";
+import { DEFAULT_OG_IMAGE, OPEN_GRAPH_DEFAULTS, SITE_ADDRESS, SITE_CONTACT, SITE_HOURS } from "@/lib/site";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
 
 const TITLE = "Contact Pro Gift | Corporate Gifts in Dhaka, Bangladesh";
@@ -76,9 +76,10 @@ export default function ContactPage() {
               <WhatsAppIcon className="size-5" />
               Chat on WhatsApp
             </a>
-            <p className="text-sm leading-5 text-muted-foreground">
-              Service area: All of {SITE_CONTACT.areaServed}
-            </p>
+            <div className="flex flex-col gap-1 text-sm leading-5 text-muted-foreground">
+              <p>Service area: All of {SITE_CONTACT.areaServed}</p>
+              <p>Hours: {SITE_HOURS.label}</p>
+            </div>
             <div className="flex flex-col gap-3">
               <h2 className="text-xs font-semibold tracking-[0.08em] text-teal uppercase">Follow us</h2>
               <SocialLinks tone="light" className="-ml-0.5" />
