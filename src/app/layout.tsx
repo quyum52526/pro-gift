@@ -72,6 +72,7 @@ export const metadata: Metadata = {
   // Title, description and image are filled per page from its openGraph.
   twitter: { card: "summary_large_image" },
   verification: { google: "qVwkVl3vp95wCgz-StbA9o2KnE_14LfGV3x1K_yP_80" },
+  other: { "p:domain_verify": "f1b57602959f98ee32194ea05c0b8d33" },
 };
 
 // Local business details for search engines.
