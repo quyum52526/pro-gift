@@ -105,16 +105,16 @@ export const PRINT_SECTIONS: readonly PrintSection[] = [
       { id: "pad", label: "Bound as pads", help: "Glued along the top in pads of 100 sheets.", price: [400, 700] },
     ],
     templates: [
-      { id: "band", name: "Top band" },
-      { id: "side", name: "Side strip" },
-      { id: "centre", name: "Centred" },
+      { id: "noir", name: "Noir" },
+      { id: "heirloom", name: "Heirloom" },
+      { id: "contour", name: "Contour" },
     ],
   },
   {
     id: "folder",
     title: "Office file folders",
     product: "office file folders",
-    intro: "Printed A4 folders for proposals, tenders and client papers.",
+    intro: "Printed A4 folders, front and back, for proposals, tenders and client papers.",
     pricing: "lot",
     quantities: [
       { pieces: 500, factor: 0.72 },
@@ -130,9 +130,9 @@ export const PRINT_SECTIONS: readonly PrintSection[] = [
       { id: "emboss", label: "Emboss", help: "Your logo and company name are raised from the cover.", price: [3000, 5000] },
     ],
     templates: [
-      { id: "block", name: "Colour block" },
-      { id: "full", name: "Full colour" },
-      { id: "line", name: "Clean line" },
+      { id: "noir", name: "Noir" },
+      { id: "heirloom", name: "Heirloom" },
+      { id: "emerald", name: "Emerald deco" },
     ],
   },
   {
@@ -150,13 +150,14 @@ export const PRINT_SECTIONS: readonly PrintSection[] = [
     base: [2200, 2800],
     options: [
       { id: "colour", label: "Full colour", help: "Printed in four colours. Untick it for one-colour printing.", price: [1500, 2200], defaultOn: true },
+      { id: "flap", label: "Printed flap", help: "The flap on the back carries your colour, pattern and logo.", price: [600, 1000], defaultOn: true },
       { id: "window", label: "Address window", help: "A clear window shows the address printed on your letter.", price: [800, 1200] },
       { id: "foil", label: "Gold foil logo", help: "Your logo and company name are stamped in metallic gold.", price: [2500, 4000] },
     ],
     templates: [
-      { id: "corner", name: "Corner logo" },
-      { id: "edge", name: "Colour edge" },
-      { id: "wave", name: "Wave" },
+      { id: "noir", name: "Noir" },
+      { id: "heirloom", name: "Heirloom" },
+      { id: "contour", name: "Contour" },
     ],
   },
   {
@@ -182,9 +183,9 @@ export const PRINT_SECTIONS: readonly PrintSection[] = [
       { id: "foil", label: "Gold foil logo", help: "Your logo and company name are stamped in metallic gold.", price: [15, 25] },
     ],
     templates: [
-      { id: "hills", name: "Hills" },
-      { id: "blocks", name: "Blocks" },
-      { id: "plain", name: "Plain" },
+      { id: "emerald", name: "Emerald deco" },
+      { id: "heirloom", name: "Heirloom" },
+      { id: "ivory", name: "Ivory" },
     ],
   },
   {
@@ -206,9 +207,9 @@ export const PRINT_SECTIONS: readonly PrintSection[] = [
       { id: "gloss", label: "Gloss UV print", help: "A shiny, scratch-resistant print surface.", price: [10, 20] },
     ],
     templates: [
-      { id: "arc", name: "Arc" },
-      { id: "stripe", name: "Stripe" },
-      { id: "solid", name: "Solid header" },
+      { id: "noir", name: "Noir" },
+      { id: "heirloom", name: "Heirloom" },
+      { id: "contour", name: "Contour" },
     ],
     needsName: true,
   },

@@ -5,9 +5,22 @@ import * as React from "react";
 import { activeOptions, getPrintSection, type PrintChoice, type SectionId } from "@/lib/printing/catalog";
 import type { PrintDetails } from "@/lib/printing/share";
 import { cn } from "@/lib/utils";
-import type { Art, PrintLogo } from "./art-kit";
-import { CARD_HEIGHT, CARD_WIDTH, CardBack, CardFront, cardScheme, cardSurface, type CardMaterial } from "./card-art";
-import { CalendarArt, EnvelopeArt, FolderArt, IdCardArt, LetterheadArt } from "./paper-art";
+import { FONT_FAMILY, type Art, type PrintLogo } from "./art-kit";
+import { CardBack, CardFront } from "./card-art";
+import {
+  CalendarArt,
+  ENVELOPE,
+  EnvelopeBack,
+  EnvelopeFront,
+  FOLDER,
+  FolderBack,
+  FolderFront,
+  folderPaper,
+  IdCardArt,
+  LETTERHEAD,
+  LetterheadArt,
+} from "./paper-art";
+import { CARD_HEIGHT, CARD_WIDTH, cardScheme, cardSurface, type CardMaterial, type CardSurface } from "./patterns";
 import { printFontVariables } from "./print-fonts";
 
 /** Every mockup photo in public/printing is framed at this size. */
@@ -66,7 +79,13 @@ export function PrintMockup(props: PrintMockupProps) {
       <svg width="0" height="0" className="absolute" aria-hidden>
         <Finishes uid={uid} />
       </svg>
-      {section === "card" ? <CardScene {...props} art={art} /> : <PaperScene {...props} art={art} />}
+      {section === "card" ? (
+        <CardScene {...props} art={art} />
+      ) : section === "letterhead" || section === "folder" || section === "envelope" ? (
+        <SheetScene section={section} template={props.template} art={art} />
+      ) : (
+        <PaperScene {...props} art={art} />
+      )}
     </div>
   );
 }
@@ -101,6 +120,11 @@ function Finishes({ uid }: { uid: string }) {
         <stop offset=".42" stopColor="#ffffff" stopOpacity=".16" />
         <stop offset=".47" stopColor="#ffffff" stopOpacity=".28" />
         <stop offset=".62" stopColor="#ffffff" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id={`${uid}-light`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#ffffff" stopOpacity=".15" />
+        <stop offset=".45" stopColor="#ffffff" stopOpacity="0" />
+        <stop offset="1" stopColor="#000000" stopOpacity=".24" />
       </linearGradient>
       <filter id={`${uid}-soft`} x="-30%" y="-30%" width="170%" height="180%">
         <feGaussianBlur stdDeviation="9" />
@@ -150,20 +174,13 @@ const UNDER_PLACE = "translate(306 50) rotate(8 170 100) scale(1.58)";
 type CardSceneProps = PrintMockupProps & { art: Art };
 
 function CardScene(props: CardSceneProps) {
-  const { template, choice, art, flipped = false, onFlip } = props;
+  const { template, choice, flipped = false, onFlip } = props;
   const material = (choice.variant ?? "paper") as CardMaterial;
   const surface = `/printing/surface-${cardSurface(template)}.webp`;
   const top = flipped ? "back" : "front";
 
   return (
     <svg viewBox={`0 0 ${STAGE_WIDTH} ${STAGE_HEIGHT}`} className="absolute inset-0 size-full" aria-hidden>
-      <defs>
-        <linearGradient id={`${art.uid}-light`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity=".15" />
-          <stop offset=".45" stopColor="#ffffff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000000" stopOpacity=".24" />
-        </linearGradient>
-      </defs>
       <image href={surface} width={STAGE_WIDTH} height={STAGE_HEIGHT} preserveAspectRatio="none" />
       {material === "paper" ? (
         <>
@@ -270,22 +287,136 @@ function PlasticCards({ template, art, brand, flipped = false, onFlip, material,
   );
 }
 
+/* ------------------------------------------------------------------ letterheads, folders, envelopes */
+
+/** Places an item by its centre on the stage. */
+const placeAt = (size: { width: number; height: number }, [x, y, turn, scale]: readonly [number, number, number, number]) =>
+  `translate(${x} ${y}) rotate(${turn}) scale(${scale}) translate(${-size.width / 2} ${-size.height / 2})`;
+
+const SHEETS = {
+  letterhead: { size: LETTERHEAD, top: [366, 344, -5, 1.17], under: [590, 336, 8, 1.1] },
+  folder: { size: FOLDER, top: [352, 344, -5, 1.2], under: [592, 326, 8, 1.13] },
+  envelope: { size: ENVELOPE, top: [418, 440, -5, 1.12], under: [508, 206, 6, 1.04] },
+} as const;
+
+/** White paper reads best on a darker table; dark folders on their card's own table. */
+const PAPER_TABLE: Record<string, CardSurface> = { noir: "slate", heirloom: "leather", contour: "travertine" };
+
+function SheetScene({ section, template, art }: { section: keyof typeof SHEETS; template: string; art: Art }) {
+  const { size, top, under } = SHEETS[section];
+  const table = section === "folder" ? cardSurface(template) : (PAPER_TABLE[template] ?? "slate");
+  const shared = { art, size };
+  return (
+    <svg viewBox={`0 0 ${STAGE_WIDTH} ${STAGE_HEIGHT}`} className="absolute inset-0 size-full" aria-hidden>
+      <image href={`/printing/surface-${table}.webp`} width={STAGE_WIDTH} height={STAGE_HEIGHT} preserveAspectRatio="none" />
+      {section === "letterhead" && (
+        <>
+          <Sheet {...shared} layer="under" place={placeAt(size, under)} edge={art.has("pad") ? 9 : 3}>
+            <LetterheadArt template={template} art={{ ...art, uid: `${art.uid}u` }} />
+            {art.has("pad") && <PadBinding width={size.width} />}
+          </Sheet>
+          <Sheet {...shared} layer="top" place={placeAt(size, top)} edge={art.has("heavy") ? 3 : 1}>
+            <LetterheadArt template={template} art={art} />
+          </Sheet>
+        </>
+      )}
+      {section === "folder" && (
+        <>
+          <Sheet {...shared} layer="under" place={placeAt(size, under)} edge={4} paper={folderPaper(template, art)}>
+            <FolderBack template={template} art={art} />
+            <Lamination art={art} size={size} />
+          </Sheet>
+          <Sheet {...shared} layer="top" place={placeAt(size, top)} edge={4} paper={folderPaper(template, art)} filled>
+            <FolderFront template={template} art={art} />
+            {/* The fold beside the spine. */}
+            <path d={`M13 0V${size.height}`} stroke="#000000" strokeOpacity={0.4} strokeWidth={1.4} />
+            <path d={`M14.6 0V${size.height}`} stroke="#ffffff" strokeOpacity={0.16} strokeWidth={0.8} />
+            <Lamination art={art} size={size} />
+          </Sheet>
+        </>
+      )}
+      {section === "envelope" && (
+        <>
+          <Sheet {...shared} layer="under" place={placeAt(size, under)} edge={2}>
+            <EnvelopeBack template={template} art={art} />
+          </Sheet>
+          <Sheet {...shared} layer="top" place={placeAt(size, top)} edge={2}>
+            <EnvelopeFront template={template} art={art} />
+            {art.has("window") && <EnvelopeWindow sweep={`url(#${art.uid}-sweep)`} />}
+          </Sheet>
+        </>
+      )}
+    </svg>
+  );
+}
+
+interface SheetProps {
+  art: Art;
+  size: { width: number; height: number };
+  layer: "top" | "under";
+  place: string;
+  /** Number of paper edges showing below the top one. */
+  edge: number;
+  paper?: string;
+  /** Papers peek out on the open side, as in a used folder. */
+  filled?: boolean;
+  children: React.ReactNode;
+}
+
+/** One flat paper item with shadow, edges, grain and light. */
+function Sheet({ art, size: { width, height }, layer, place, edge, paper = "#fcfaf6", filled = false, children }: SheetProps) {
+  const clipId = `${art.uid}-sheet-${layer}`;
+  return (
+    <g transform={place}>
+      <g fill="#0b0806">
+        <rect width={width} height={height} transform={`translate(${12 + edge} ${16 + edge})`} opacity={0.46} filter={`url(#${art.uid}-soft)`} />
+        <rect width={width} height={height} transform={`translate(${3 + edge * 0.6} ${4 + edge * 0.8})`} opacity={0.5} filter={`url(#${art.uid}-near)`} />
+      </g>
+      {filled &&
+        [[9, 6, 1.1], [6.5, 4, 0.5], [4, 8, 0]].map(([x, y, turn]) => (
+          <rect key={x} x={x} y={y} width={width - 2} height={height - 14} fill="#f7f4ee" stroke="#000000" strokeOpacity={0.14} strokeWidth={0.5} transform={`rotate(${turn} ${width / 2} ${height / 2})`} />
+        ))}
+      {Array.from({ length: edge }, (_, index) => {
+        const depth = (edge - index) * 0.95;
+        return <rect key={index} width={width} height={height} rx={1} fill={index % 2 ? "#f1ece2" : "#b3a896"} transform={`translate(${depth * 0.5} ${depth})`} />;
+      })}
+      <clipPath id={clipId}>
+        <rect width={width} height={height} rx={1.2} />
+      </clipPath>
+      <g clipPath={`url(#${clipId})`} style={{ isolation: "isolate" }}>
+        <rect width={width} height={height} fill={paper} />
+        {children}
+        <image href="/printing/grain.webp" width={Math.max(width, 500)} height={height} preserveAspectRatio="xMidYMid slice" style={{ mixBlendMode: "overlay" }} opacity={0.5} />
+        <rect width={width} height={height} fill={`url(#${art.uid}-light)`} />
+      </g>
+      <rect width={width} height={height} rx={1.2} fill="none" stroke="#ffffff" strokeOpacity={0.3} strokeWidth={0.6} />
+    </g>
+  );
+}
+
+const Lamination = ({ art, size }: { art: Art; size: { width: number; height: number } }) =>
+  art.has("gloss") ? <rect {...size} fill={`url(#${art.uid}-sweep)`} opacity={0.6} /> : null;
+
+/** Glue strip along the top of a writing pad. */
+function PadBinding({ width }: { width: number }) {
+  return (
+    <>
+      <rect width={width} height={9} fill="#201d1b" />
+      <rect y={9} width={width} height={2} fill="#000000" opacity={0.16} />
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ everything else */
 
-const PAPER: Record<Exclude<SectionId, "card" | "calendar">, { photo: string; x: number; y: number; width: number; height: number; radius: number; view: string }> = {
-  letterhead: { photo: "letterhead", x: 271, y: 86, width: 345, height: 493, radius: 0, view: "85 62 720 541" },
-  folder: { photo: "folder", x: 258, y: 82, width: 356, height: 499, radius: 2, view: "90 60 720 541" },
-  envelope: { photo: "envelope", x: 146, y: 186, width: 595, height: 293, radius: 2, view: "98 74 690 518" },
-  id: { photo: "id-card", x: 301, y: 192, width: 286, height: 456, radius: 14, view: "40 60 807 606" },
-};
+const ID_CARD = { photo: "id-card", x: 301, y: 192, width: 286, height: 456, radius: 14, view: "40 60 807 606" };
 const WALL = { photo: "wall-calendar", x: 271, y: 98, width: 345, height: 492, radius: 0, view: "84 72 720 541" };
 
 function PaperScene({ section, template, choice, art }: PrintMockupProps & { art: Art }) {
   if (section === "calendar" && choice.variant !== "wall") return <DeskCalendar template={template} art={art} />;
   const wall = section === "calendar";
-  const place = wall ? WALL : PAPER[section as keyof typeof PAPER];
+  const place = wall ? WALL : ID_CARD;
   const clipId = `${art.uid}-paper`;
-  const foldX = section === "folder" ? 26 : 0;
 
   return (
     <svg viewBox={place.view} className="absolute inset-0 size-full" style={{ isolation: "isolate" }} aria-hidden>
@@ -293,29 +424,13 @@ function PaperScene({ section, template, choice, art }: PrintMockupProps & { art
       <clipPath id={clipId}>
         <rect width={place.width} height={place.height} rx={place.radius} />
       </clipPath>
-      {section === "letterhead" && art.has("pad") && <PadEdge {...place} />}
-      {section === "id" && art.has("lanyard") && <Lanyard art={art} />}
+      {section === "id" && art.has("lanyard") && <Lanyard template={template} art={art} />}
       <g transform={`translate(${place.x} ${place.y})`} style={{ mixBlendMode: "multiply" }}>
         <g clipPath={`url(#${clipId})`}>
-          <g transform={foldX ? `translate(${foldX} 0)` : undefined}>
-            {section === "letterhead" && <LetterheadArt template={template} art={art} />}
-            {section === "folder" && <FolderArt template={template} art={art} />}
-            {section === "envelope" && <EnvelopeArt template={template} art={art} />}
-            {section === "id" && <IdCardArt template={template} art={art} />}
-            {wall && <CalendarArt template={template} art={art} wall />}
-          </g>
+          {wall ? <CalendarArt template={template} art={art} wall /> : <IdCardArt template={template} art={art} />}
         </g>
       </g>
       <g transform={`translate(${place.x} ${place.y})`}>
-        {section === "envelope" && art.has("window") && <EnvelopeWindow sweep={`url(#${art.uid}-sweep)`} />}
-        {/* Glossy film. Spot UV has to be painted again here: multiply hides white highlights. */}
-        {section === "folder" && art.has("uv") && (
-          <g clipPath={`url(#${clipId})`} fill="none" stroke={art.gloss} strokeWidth={13} opacity={0.7}>
-            {[50, 85, 120, 155].map((radius) => (
-              <circle key={radius} cx={356} cy={template === "full" ? 499 : 60} r={radius} />
-            ))}
-          </g>
-        )}
         {art.has("gloss") && <rect width={place.width} height={place.height} rx={place.radius} fill={`url(#${art.uid}-sweep)`} />}
         {section === "id" && art.has("holder") && <Holder sweep={`url(#${art.uid}-sweep)`} />}
         {section === "id" && <Clip id={`${art.uid}-clip`} />}
@@ -324,26 +439,14 @@ function PaperScene({ section, template, choice, art }: PrintMockupProps & { art
   );
 }
 
-function PadEdge({ x, y, width, height }: { x: number; y: number; width: number; height: number }) {
-  return (
-    <g>
-      {[7, 6, 5, 4, 3, 2, 1].map((step) => (
-        <rect key={step} x={x + step * 0.7} y={y + step * 1.3} width={width} height={height} fill={step % 2 ? "#d8d4cc" : "#f3f1ec"} />
-      ))}
-      <rect x={x} y={y} width={width} height={height} fill="#f2f1ef" />
-      <rect x={x} y={y - 5} width={width} height={6} fill="#33393f" />
-    </g>
-  );
-}
-
-function Lanyard({ art }: { art: Art }) {
+function Lanyard({ template, art }: { template: string; art: Art }) {
   const maskId = `${art.uid}-lanyard`;
   return (
     <>
       <mask id={maskId} style={{ maskType: "alpha" }}>
         <image href="/printing/lanyard-mask.webp" width={STAGE_WIDTH} height={STAGE_HEIGHT} preserveAspectRatio="none" />
       </mask>
-      <rect width={STAGE_WIDTH} height={150} fill={art.brand ?? "#1f6f8b"} mask={`url(#${maskId})`} style={{ mixBlendMode: "multiply" }} />
+      <rect width={STAGE_WIDTH} height={150} fill={folderPaper(template, art)} mask={`url(#${maskId})`} style={{ mixBlendMode: "multiply" }} />
     </>
   );
 }
@@ -375,8 +478,8 @@ function EnvelopeWindow({ sweep }: { sweep: string }) {
     <g transform="translate(300 128)">
       <rect width={236} height={92} rx={10} fill="#efeeeb" />
       <rect width={236} height={92} rx={10} fill="none" stroke="#000000" strokeOpacity={0.28} strokeWidth={1.4} />
-      <g fill="#2b2b2b" fontSize={11}>
-        <text x={18} y={28} fontWeight={600}>The Managing Director</text>
+      <g fill="#2b2b2b" fontSize={12} fontFamily={FONT_FAMILY.fine}>
+        <text x={18} y={28} fontWeight={500}>The Managing Director</text>
         <text x={18} y={46}>Client Company Ltd.</text>
         <text x={18} y={64}>Dhaka, Bangladesh</text>
       </g>
