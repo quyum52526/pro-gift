@@ -34,7 +34,11 @@ export interface PrintMockupProps {
   choice: PrintChoice;
   details: PrintDetails;
   logo: PrintLogo | null;
+  darkLogo?: PrintLogo | null;
+  photo?: string | null;
   brand: string | null;
+  /** The colour picked for this design alone. */
+  paper?: string | null;
   label: string;
   /** Visiting cards: the back lies on top. */
   flipped?: boolean;
@@ -44,14 +48,17 @@ export interface PrintMockupProps {
 
 /** The customer's design printed on a photographed item. */
 export function PrintMockup(props: PrintMockupProps) {
-  const { section, choice, details, logo, brand, label, className } = props;
+  const { section, choice, details, logo, darkLogo = null, photo = null, brand, paper = null, label, className } = props;
   const uid = `p${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const stage = React.useRef<HTMLDivElement>(null);
   const active = new Set(activeOptions(getPrintSection(section), choice).map(({ id }) => id));
   const art: Art = {
     details,
     logo,
+    darkLogo,
+    photo,
     brand,
+    paper,
     has: (option) => active.has(option),
     uid,
     foil: `url(#${uid}-foil)`,
@@ -204,7 +211,7 @@ function PaperCard({ template, choice, art, brand, face, place, layer }: CardSce
   const outline = cardOutline(art.has);
   const turn = face === "back" ? MIRROR : undefined;
   const shifted = (x: number, y: number) => `translate(${x} ${y})${turn ? ` ${turn}` : ""}`;
-  const scheme = cardScheme(template, face, brand, "paper");
+  const scheme = cardScheme(template, face, brand, "paper", art.paper);
   const blank = face === "back" && !art.has("both");
   const finished = face === "front" || choice.finishBothSides;
   const clipId = `${art.uid}-${layer}`;

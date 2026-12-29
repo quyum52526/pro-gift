@@ -173,6 +173,20 @@ export async function readLogo(file: File): Promise<PrintLogo> {
   }
 }
 
+/** A photo, turned upright and made small enough to draw quickly. */
+export async function readPhoto(file: File): Promise<string> {
+  const source = URL.createObjectURL(file);
+  try {
+    const image = await loadImage(source);
+    const scale = Math.min(1, 700 / Math.min(image.naturalWidth, image.naturalHeight));
+    const { canvas, context } = newCanvas(image.naturalWidth * scale, image.naturalHeight * scale);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return await toUrl(canvas);
+  } finally {
+    URL.revokeObjectURL(source);
+  }
+}
+
 export function releaseLogo(logo: PrintLogo) {
   for (const url of new Set([logo.url, logo.onDark, logo.onLight])) URL.revokeObjectURL(url);
 }

@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { luminance, mix, readableOnDark, readableOnPaper, type Art } from "./art-kit";
+import { contrast, luminance, mix, readableOnDark, readableOnPaper, type Art } from "./art-kit";
 
 /** Visiting cards are drawn at 340 × 200. */
 export const CARD_WIDTH = 340;
@@ -50,19 +50,24 @@ export function deepen(colour: string): string {
   return deep;
 }
 
-export function cardScheme(template: string, face: "front" | "back", brand: string | null, material: CardMaterial): CardScheme {
+export function cardScheme(template: string, face: "front" | "back", brand: string | null, material: CardMaterial, picked: string | null = null): CardScheme {
   const design = DESIGNS[template];
   const base = face === "front" ? design.paper : design.back;
-  const paper = brand && (design.brandPaper || (face === "back" && template !== "noir")) ? deepen(brand) : base;
+  // On Monolith the picked colour goes to the side panel and the back; the front stays white.
+  const own = template === "monolith" && face === "front" ? null : picked;
+  const paper = own ? own : brand && (design.brandPaper || (face === "back" && template !== "noir")) ? deepen(brand) : base;
   // On plastic the table shows through, so the ink follows the table instead of the paper.
   const dark = material === "paper" ? luminance(paper) < 0.3 : design.surface !== "travertine";
-  const accent = brand && !design.brandPaper ? (dark ? readableOnDark(brand) : readableOnPaper(brand)) : null;
+  const gold = dark ? GOLD_ON_DARK : GOLD_ON_LIGHT;
+  // Gold disappears on colours close to it, so those get plain ink.
+  const metal = material === "paper" && contrast(gold, paper) < 2.4 ? (dark ? "#fbf3e0" : "#2a241d") : gold;
+  const accent = !own && brand && !design.brandPaper ? (dark ? readableOnDark(brand) : readableOnPaper(brand)) : null;
   return {
     paper: material === "paper" ? paper : null,
     dark,
     ink: dark ? "#f3efe7" : "#1f1c19",
     soft: dark ? "#cfc8bb" : "#4d463e",
-    metal: accent ?? (dark ? GOLD_ON_DARK : GOLD_ON_LIGHT),
+    metal: accent ?? metal,
     tone: material === "paper" ? mix(paper, dark ? "#ffffff" : "#5a4526", dark ? 0.13 : 0.11) : dark ? "#ffffff" : "#5a4526",
   };
 }

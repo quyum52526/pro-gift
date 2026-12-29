@@ -1,5 +1,5 @@
 import { Caps, Contacts, contactRows, Fit, Mark, mix, roundSpace, type Art } from "./art-kit";
-import { type CardScheme, Contours, DecoFrame, deepen, Diamond, GOLD_ON_DARK, Rays, StarLattice } from "./patterns";
+import { cardScheme, type CardScheme, Contours, DecoFrame, Diamond, Rays, StarLattice } from "./patterns";
 
 /** Visiting card artwork. */
 
@@ -67,7 +67,7 @@ export function CardFront({ template, art, scheme, finished }: CardArtProps) {
           <path d="M128 0V200M131.5 0V200" stroke={metal} strokeWidth={0.8} />
           <g>
             <circle cx={64} cy={100} r={55} fill={scheme.paper ?? (scheme.dark ? "#3a302a" : "#efe8dc")} stroke={metal} strokeWidth={1} />
-            <g {...raised}><Mark {...mark} {...roundSpace(art, 64, 100, 55)} /></g>
+            <g {...raised}><Mark {...mark} {...roundSpace(art, scheme.dark, 64, 100, 55)} /></g>
           </g>
           <Fit least={0.34} font="serif" weight={600} x={147} y={64} size={23} max={right - 147} fill={scheme.ink}>{name}</Fit>
           <Caps x={148} y={78} size={6.8} max={right - 148} fill={metal}>{title}</Caps>
@@ -89,14 +89,15 @@ export function CardFront({ template, art, scheme, finished }: CardArtProps) {
         </>
       );
     case "monolith": {
-      const panel = art.brand ? deepen(art.brand) : "#1c1d20";
+      const side = cardScheme("monolith", "back", art.brand, "paper", art.paper);
+      const panel = side.paper ?? "#1c1d20";
       return (
         <>
           <path d="M0 0H122V200H0Z" fill={panel} opacity={scheme.paper ? 1 : 0.94} />
           {glossy && <path d="M0 0H122V200H0Z" fill={art.gloss} opacity={0.28} />}
           <path d="M122 0V200" stroke={metal} strokeWidth={1.6} />
           <g {...raised}>
-            <Mark {...mark} x={13} y={42} width={96} height={116} align="middle" dark fill={GOLD_ON_DARK} foil={art.foil} />
+            <Mark {...mark} x={13} y={42} width={96} height={116} align="middle" dark={side.dark} fill={side.metal} foil={side.dark ? art.foil : art.foilDeep} />
           </g>
           <Fit least={0.34} font="fine" weight={400} x={143} y={52} size={20} max={right - 143} fill={scheme.ink}>{name}</Fit>
           <Caps x={143.5} y={67} size={6.8} max={right - 143} fill={metal}>{title}</Caps>

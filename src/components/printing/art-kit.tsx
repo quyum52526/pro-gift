@@ -9,7 +9,13 @@ import type { PrintDetails } from "@/lib/printing/share";
 export interface Art {
   details: PrintDetails;
   logo: PrintLogo | null;
+  /** The customer's own version for dark surfaces, when they have one. */
+  darkLogo: PrintLogo | null;
+  /** Employee photo on the ID card. */
+  photo: string | null;
   brand: string | null;
+  /** The colour picked for this one design. It is used exactly as picked, on both sides. */
+  paper: string | null;
   has: (option: string) => boolean;
   /** Prefix that keeps ids unique when the same design is drawn twice. */
   uid: string;
@@ -28,8 +34,13 @@ export function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Black or white, whichever reads better on `hex`. */
-export const inkOn = (hex: string) => (luminance(hex) > 0.36 ? "#1d1d1d" : "#ffffff");
+export function contrast(one: string, other: string): number {
+  const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b);
+  return (high + 0.05) / (low + 0.05);
+}
+
+/** The version of the logo made for this surface, or the only one there is. */
+const logoFor = (art: Art, dark: boolean) => (dark ? (art.darkLogo ?? art.logo) : (art.logo ?? art.darkLogo));
 
 /** Mixes `hex` with `other`; 0 keeps `hex`, 1 gives `other`. */
 export function mix(hex: string, other: string, amount: number): string {
@@ -131,7 +142,7 @@ interface MarkProps {
 
 /** The uploaded logo or, until there is one, a stand-in made from the company name. */
 export function Mark({ art, id, x, y, width, height, align = "start", dark, fill, initialOnly = false, foiled = false, foil = art.foil, glossy = false }: MarkProps) {
-  const { logo } = art;
+  const logo = logoFor(art, dark);
   if (!logo) {
     const standIn = { art, x, y, width, height, align, initialOnly };
     return (
@@ -185,9 +196,10 @@ export function Mark({ art, id, x, y, width, height, align = "start", dark, fill
 }
 
 /** The largest box of the logo's shape that fits in a circle. */
-export function roundSpace(art: Art, cx: number, cy: number, radius: number) {
-  const ratio = art.logo?.ratio ?? 1;
-  const reach = art.logo ? radius * 0.87 : radius * 1.02;
+export function roundSpace(art: Art, dark: boolean, cx: number, cy: number, radius: number) {
+  const logo = logoFor(art, dark);
+  const ratio = logo?.ratio ?? 1;
+  const reach = logo ? radius * 0.87 : radius * 1.02;
   const height = (reach * 2) / Math.hypot(ratio, 1);
   const width = height * ratio;
   return { x: cx - width / 2, y: cy - height / 2, width, height, align: "middle" as const, initialOnly: true };

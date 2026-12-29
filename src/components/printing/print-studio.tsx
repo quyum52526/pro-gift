@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, ImageUp, Maximize2, RefreshCw, Trash2 } from "lucide-react";
+import { ChevronDown, ImageUp, Maximize2, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 
 import { WhatsAppIcon } from "@/components/product/whatsapp-icon";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -15,19 +15,21 @@ import {
   type PrintSection,
   type SectionId,
 } from "@/lib/printing/catalog";
-import { type PrintLogo, readLogo, releaseLogo } from "@/lib/printing/logo";
+import { type PrintLogo, readLogo, readPhoto, releaseLogo } from "@/lib/printing/logo";
 import {
   buildPrintWhatsAppUrl,
   EMPTY_DETAILS,
   MAX_DETAIL_LENGTH,
+  PAPER_COLOURS,
   type PrintDetails,
   type SharedPrintDesign,
 } from "@/lib/printing/share";
 import { cn, formatPriceRange } from "@/lib/utils";
 import { PrintMockup } from "./print-mockup";
 
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const LOGO_TYPES = ["image/png", "image/svg+xml", "image/jpeg", "image/webp"];
-const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 const BRAND_COLOURS = ["#1f6f8b", "#1d3f8f", "#b3282d", "#0f6e56", "#4b3fb0", "#c2571a", "#1d1d1d"];
 
@@ -69,21 +71,18 @@ type Choices = Record<SectionId, PrintChoice>;
 export function PrintStudio() {
   const [details, setDetails] = React.useState(EMPTY_DETAILS);
   const [logo, setLogo] = React.useState<PrintLogo | null>(null);
-  const [logoError, setLogoError] = React.useState<string | null>(null);
+  const [darkLogo, setDarkLogo] = React.useState<PrintLogo | null>(null);
   const [brand, setBrand] = React.useState<string | null>(null);
   const [more, setMore] = React.useState(false);
   const [missing, setMissing] = React.useState<"company" | "name" | null>(null);
   const [choices, setChoices] = React.useState<Choices>(
     () => Object.fromEntries(PRINT_SECTIONS.map((section) => [section.id, defaultChoice(section)])) as Choices,
   );
-  const fileInput = React.useRef<HTMLInputElement>(null);
   const companyInput = React.useRef<HTMLInputElement>(null);
   const nameInput = React.useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => {
-    if (!logo) return;
-    return () => releaseLogo(logo);
-  }, [logo]);
+  React.useEffect(() => (logo ? () => releaseLogo(logo) : undefined), [logo]);
+  React.useEffect(() => (darkLogo ? () => releaseLogo(darkLogo) : undefined), [darkLogo]);
 
   const own = details;
   // Samples fill the card only until the customer adds any contact detail of their own.
@@ -100,22 +99,24 @@ export function PrintStudio() {
     if (field === missing) setMissing(null);
   };
 
-  const pickLogo = async (file: File | undefined) => {
-    if (!file) return;
-    if (!LOGO_TYPES.includes(file.type)) return setLogoError("Please choose a PNG, SVG, JPG or WebP file.");
-    if (file.size > MAX_LOGO_BYTES) return setLogoError("This file is larger than 5 MB.");
-    try {
-      setLogo(await readLogo(file));
-      if (missing === "company") setMissing(null);
-      setLogoError(null);
-    } catch {
-      setLogoError("This image could not be opened. Try a PNG or JPG file.");
-    }
-  };
+  const logoField = (label: string, current: PrintLogo | null, set: (logo: PrintLogo | null) => void, hint: string) => (
+    <UploadField
+      label={label}
+      button="Upload logo"
+      fileName={current?.fileName ?? null}
+      types={LOGO_TYPES}
+      hint={hint}
+      onPick={async (file) => {
+        set(await readLogo(file));
+        if (missing === "company") setMissing(null);
+      }}
+      onRemove={() => set(null)}
+    />
+  );
 
   /** False, with the empty field focused, until the section's required details are in. */
   const ready = (section: PrintSection) => {
-    const empty = !logo && !own.company.trim() ? "company" : section.needsName && !own.name.trim() ? "name" : null;
+    const empty = !logo && !darkLogo && !own.company.trim() ? "company" : section.needsName && !own.name.trim() ? "name" : null;
     setMissing(empty);
     if (!empty) return true;
     const input = empty === "company" ? companyInput.current : nameInput.current;
@@ -150,36 +151,9 @@ export function PrintStudio() {
       <section aria-labelledby="print-details" className="mt-8 rounded-2xl border bg-surface-tint p-5 sm:p-6">
         <h2 id="print-details" className="text-xl font-bold text-ink">Your details</h2>
         <p className="mt-1 text-sm text-muted-foreground">Fill these in once. Every design below updates as you type.</p>
-        <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <div className="text-sm font-medium text-ink">
-            <span id="print-logo-label">Logo</span>
-            <input
-              ref={fileInput}
-              type="file"
-              accept={LOGO_TYPES.join(",")}
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden
-              onChange={(event) => {
-                void pickLogo(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-            />
-            <div className="mt-1 flex gap-2">
-              <button type="button" onClick={() => fileInput.current?.click()} aria-describedby="print-logo-label" className={cn(quietButton, "min-w-0 flex-1")}>
-                <ImageUp className="size-4 shrink-0" aria-hidden />
-                <span className="truncate">{logo ? logo.fileName : "Upload logo"}</span>
-              </button>
-              {logo && (
-                <button type="button" onClick={() => setLogo(null)} aria-label="Remove logo" className={quietButton}>
-                  <Trash2 className="size-4" aria-hidden />
-                </button>
-              )}
-            </div>
-            <p className={cn("mt-1 text-xs font-normal", logoError ? "text-red-700" : "text-muted-foreground")} role={logoError ? "alert" : undefined}>
-              {logoError ?? "Your logo is printed alone, without the company name beside it. A PNG with a clear background looks best."}
-            </p>
-          </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {logoField("Logo", logo, setLogo, "Printed alone, without the company name beside it. A PNG with a clear background looks best.")}
+          {logoField("White version of the logo (optional)", darkLogo, setDarkLogo, "Used wherever the design is dark. Without it, black lettering turns white by itself.")}
           {textField("company", "Company, if you have no logo", SAMPLE.company, companyInput)}
           {textField("name", "Name", SAMPLE.name, nameInput)}
           {textField("title", "Designation", SAMPLE.title)}
@@ -245,6 +219,7 @@ export function PrintStudio() {
           shown={shown}
           own={own}
           logo={logo}
+          darkLogo={darkLogo}
           brand={brand}
           ready={() => ready(section)}
         />
@@ -262,15 +237,23 @@ interface StudioSectionProps {
   /** What the customer really typed. */
   own: PrintDetails;
   logo: PrintLogo | null;
+  darkLogo: PrintLogo | null;
   brand: string | null;
   ready: () => boolean;
 }
 
-function StudioSection({ section, choice, onChoice, shown, own, logo, brand, ready }: StudioSectionProps) {
+function StudioSection({ section, choice, onChoice, shown, own, logo, darkLogo, brand, ready }: StudioSectionProps) {
   const [help, setHelp] = React.useState<string | null>(null);
   const [flipped, setFlipped] = React.useState<Record<string, boolean>>({});
   const [zoomed, setZoomed] = React.useState<string | null>(null);
+  const [papers, setPapers] = React.useState<Record<string, string>>({});
+  const [photo, setPhoto] = React.useState<{ url: string; fileName: string } | null>(null);
+  React.useEffect(() => (photo ? () => URL.revokeObjectURL(photo.url) : undefined), [photo]);
   const isCard = section.id === "card";
+  const plastic = isCard && choice.variant !== "paper";
+  const oneColour = section.options.some(({ id }) => id === "colour") && !choice.options.includes("colour");
+  // Plastic has no paper colour, and one-colour printing has no other colours.
+  const canColour = !plastic && !oneColour;
   const zoomedTemplate = section.templates.find((template) => template.id === zoomed);
 
   const toggle = (id: string, on: boolean) => {
@@ -288,7 +271,10 @@ function StudioSection({ section, choice, onChoice, shown, own, logo, brand, rea
         choice={choice}
         details={shown}
         logo={logo}
+        darkLogo={darkLogo}
+        photo={photo?.url}
         brand={brand}
+        paper={canColour ? papers[templateId] : null}
         label={`${template.name} design on ${section.product}${isCard ? (flipped[templateId] ? ", back on top" : ", front on top") : ""}`}
         flipped={flipped[templateId]}
         onFlip={isCard ? () => setFlipped((current) => ({ ...current, [templateId]: !current[templateId] })) : undefined}
@@ -297,7 +283,7 @@ function StudioSection({ section, choice, onChoice, shown, own, logo, brand, rea
   };
 
   const orderLink = (templateId: string) => {
-    const design: SharedPrintDesign = { section: section.id, template: templateId, choice, details: own, brand, logoName: logo?.fileName ?? null };
+    const design: SharedPrintDesign = { section: section.id, template: templateId, choice, details: own, brand, paper: (canColour && papers[templateId]) || null, logoName: [logo, darkLogo].flatMap((file) => file?.fileName ?? []).join(" + ") || null };
     return (
       <a
         href="https://wa.me/"
@@ -319,6 +305,22 @@ function StudioSection({ section, choice, onChoice, shown, own, logo, brand, rea
       </a>
     );
   };
+
+  const colourRow = (templateId: string) =>
+    canColour && (
+      <PaperColours
+        name={section.templates.find(({ id }) => id === templateId)?.name ?? ""}
+        value={papers[templateId] ?? null}
+        onChange={(colour) =>
+          setPapers((current) => {
+            const next = { ...current };
+            if (colour) next[templateId] = colour;
+            else delete next[templateId];
+            return next;
+          })
+        }
+      />
+    );
 
   const flipButton = (templateId: string) =>
     isCard && (
@@ -372,6 +374,19 @@ function StudioSection({ section, choice, onChoice, shown, own, logo, brand, rea
           )}
           <p aria-live="polite" className="min-w-[220px] flex-1 text-sm text-muted-foreground">{help ?? "Tick an option to see it on the designs and read what it means."}</p>
         </div>
+        {section.id === "id" && (
+          <div className="mt-4 max-w-[420px]">
+            <UploadField
+              label="Employee photo"
+              button="Upload photo"
+              fileName={photo?.fileName ?? null}
+              types={PHOTO_TYPES}
+              hint="One photo, to see how the card looks. Send the rest on WhatsApp with names and ID numbers."
+              onPick={async (file) => setPhoto({ url: await readPhoto(file), fileName: file.name })}
+              onRemove={() => setPhoto(null)}
+            />
+          </div>
+        )}
       </div>
 
       <ul className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -390,6 +405,7 @@ function StudioSection({ section, choice, onChoice, shown, own, logo, brand, rea
                   <h3 className="text-sm font-medium text-muted-foreground">{index + 1}. {template.name}</h3>
                   <p className="text-lg font-bold text-teal tabular-nums">{formatPriceRange(low, high)}</p>
                 </div>
+                {colourRow(template.id)}
                 <div className="mt-auto flex flex-wrap gap-2">
                   {flipButton(template.id)}
                   {orderLink(template.id)}
@@ -407,6 +423,7 @@ function StudioSection({ section, choice, onChoice, shown, own, logo, brand, rea
               <DialogTitle className="pr-12">{zoomedTemplate.name}</DialogTitle>
               <DialogDescription className="sr-only">Larger view of this design with your details.</DialogDescription>
               <div className="overflow-hidden rounded-xl">{mockup(zoomedTemplate.id, section.templates.indexOf(zoomedTemplate))}</div>
+              {colourRow(zoomedTemplate.id)}
               <div className="flex flex-wrap items-center gap-2">
                 <p className="mr-auto text-lg font-bold text-teal tabular-nums">{formatPriceRange(...estimatePrice(section, choice, zoomedTemplate.id))}</p>
                 {flipButton(zoomedTemplate.id)}
@@ -417,6 +434,103 @@ function StudioSection({ section, choice, onChoice, shown, own, logo, brand, rea
         </DialogContent>
       </Dialog>
     </section>
+  );
+}
+
+interface UploadFieldProps {
+  label: string;
+  button: string;
+  fileName: string | null;
+  types: string[];
+  hint: string;
+  onPick: (file: File) => Promise<void>;
+  onRemove: () => void;
+}
+
+/** Picks an image that stays in the browser. */
+function UploadField({ label, button, fileName, types, hint, onPick, onRemove }: UploadFieldProps) {
+  const input = React.useRef<HTMLInputElement>(null);
+  const labelId = React.useId();
+  const [error, setError] = React.useState<string | null>(null);
+
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    if (!types.includes(file.type)) return setError(`Please choose a PNG, ${types.includes("image/svg+xml") ? "SVG, " : ""}JPG or WebP file.`);
+    if (file.size > MAX_FILE_BYTES) return setError("This file is larger than 10 MB.");
+    try {
+      await onPick(file);
+      setError(null);
+    } catch {
+      setError("This image could not be opened. Try a PNG or JPG file.");
+    }
+  };
+
+  return (
+    <div className="text-sm font-medium text-ink">
+      <span id={labelId}>{label}</span>
+      <input
+        ref={input}
+        type="file"
+        accept={types.join(",")}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(event) => {
+          void pick(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+      <div className="mt-1 flex gap-2">
+        <button type="button" onClick={() => input.current?.click()} aria-describedby={labelId} className={cn(quietButton, "min-w-0 flex-1")}>
+          <ImageUp className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">{fileName ?? button}</span>
+        </button>
+        {fileName && (
+          <button type="button" onClick={onRemove} aria-label={`Remove: ${label}`} className={quietButton}>
+            <Trash2 className="size-4" aria-hidden />
+          </button>
+        )}
+      </div>
+      <p className={cn("mt-1 text-xs font-normal", error ? "text-red-700" : "text-muted-foreground")} role={error ? "alert" : undefined}>
+        {error ?? hint}
+      </p>
+    </div>
+  );
+}
+
+/** Recolours one design: ready colours, any colour from the picker, or back to the original. */
+function PaperColours({ name, value, onChange }: { name: string; value: string | null; onChange: (colour: string | null) => void }) {
+  const custom = value !== null && !PAPER_COLOURS.some((colour) => colour.value === value);
+  const ring = "ring-2 ring-teal ring-offset-2 ring-offset-surface";
+  const dot = "size-7 rounded-full border border-ink/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal";
+  return (
+    <div role="group" aria-label={`Colour of ${name}`} className="flex flex-wrap items-center gap-2">
+      <span className="mr-0.5 text-sm text-ink">Colour</span>
+      {PAPER_COLOURS.map((colour) => (
+        <button
+          key={colour.value}
+          type="button"
+          title={colour.name}
+          aria-label={colour.name}
+          aria-pressed={value === colour.value}
+          onClick={() => onChange(colour.value)}
+          style={{ backgroundColor: colour.value }}
+          className={cn(dot, value === colour.value && ring)}
+        />
+      ))}
+      <label
+        title="Any colour"
+        style={{ background: custom ? value : "conic-gradient(#e5484d, #f5a524, #46a758, #0091ff, #8e4ec6, #e5484d)" }}
+        className={cn(dot, "relative cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-teal", custom && ring)}
+      >
+        <input type="color" aria-label="Any colour" value={value ?? "#1f6f8b"} onChange={(event) => onChange(event.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+      </label>
+      {value && (
+        <button type="button" title="Original colour" aria-label="Back to the original colour" onClick={() => onChange(null)} className="ml-auto flex size-7 items-center justify-center rounded-full text-teal hover:text-teal-dark focus-visible:outline-2 focus-visible:outline-teal">
+          <RotateCcw className="size-4" aria-hidden />
+        </button>
+      )}
+    </div>
   );
 }
 

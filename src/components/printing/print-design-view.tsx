@@ -64,6 +64,7 @@ export function PrintDesignView() {
             details={design.details}
             logo={null}
             brand={design.brand}
+            paper={design.paper}
             flipped={flipped}
             label={flipped ? "Back of the card" : `Front of the ${section.product}`}
             className="rounded-2xl"

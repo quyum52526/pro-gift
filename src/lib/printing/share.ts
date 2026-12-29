@@ -29,6 +29,18 @@ export type PrintDetails = Record<(typeof DETAIL_FIELDS)[number], string>;
 
 export const EMPTY_DETAILS = Object.fromEntries(DETAIL_FIELDS.map((field) => [field, ""])) as PrintDetails;
 
+/** Offered under every design, beside the colour picker. */
+export const PAPER_COLOURS = [
+  { name: "Black", value: "#161517" },
+  { name: "White", value: "#faf9f6" },
+  { name: "Cream", value: "#efe5d0" },
+  { name: "Navy", value: "#15253f" },
+  { name: "Green", value: "#0e3a32" },
+  { name: "Maroon", value: "#4b1626" },
+] as const;
+
+const paperColourName = (colour: string) => PAPER_COLOURS.find(({ value }) => value === colour)?.name ?? colour;
+
 /** Per field; keeps links short enough for WhatsApp. */
 export const MAX_DETAIL_LENGTH = 90;
 const MAX_ENCODED_LENGTH = 6000;
@@ -40,6 +52,8 @@ export interface SharedPrintDesign {
   choice: PrintChoice;
   details: PrintDetails;
   brand: string | null;
+  /** Picked for this design alone. */
+  paper: string | null;
   /** Logo files are too large for a link, so only the name travels. */
   logoName: string | null;
 }
@@ -54,6 +68,7 @@ export function encodePrintDesign(design: SharedPrintDesign): string {
     f: design.choice.finishBothSides,
     d: DETAIL_FIELDS.map((field) => design.details[field].slice(0, MAX_DETAIL_LENGTH)),
     b: design.brand,
+    c: design.paper,
     l: design.logoName?.slice(0, 80) ?? null,
   });
   const binary = Array.from(new TextEncoder().encode(json), (byte) => String.fromCharCode(byte)).join("");
@@ -87,6 +102,7 @@ export function decodePrintDesign(encoded: string): SharedPrintDesign | null {
         }),
       ) as PrintDetails,
       brand: typeof value.b === "string" && HEX_COLOUR.test(value.b) ? value.b : null,
+      paper: typeof value.c === "string" && HEX_COLOUR.test(value.c) ? value.c : null,
       logoName: typeof value.l === "string" && value.l ? value.l.slice(0, 80) : null,
     };
   } catch {
@@ -110,6 +126,7 @@ export function describePrintDesign(design: SharedPrintDesign): [label: string, 
   return [
     ["Design", `${number}. ${section.templates[number - 1].name}`],
     ...(variant ? [[section.variantLabel ?? "Type", variant] as [string, string]] : []),
+    ...(design.paper ? [["Colour", paperColourName(design.paper)] as [string, string]] : []),
     ["Options", options.join(", ") || "Standard"],
     ...(canFinishBothSides(section, choice)
       ? [["Special finish on", choice.finishBothSides ? "Both sides" : "Front only"] as [string, string]]
@@ -127,6 +144,7 @@ export function buildPrintWhatsAppUrl(design: SharedPrintDesign, origin: string)
     ...(design.details.name ? [`Name: ${design.details.name}`] : []),
     ...describePrintDesign(design).map(([label, value]) => `${label}: ${value}`),
     design.logoName ? "Logo: I'll send the file here." : "Logo: not added yet.",
+    ...(design.section === "id" ? ["Photos: I'll send the employee photos, names and ID numbers here."] : []),
     "",
     `My design: ${buildPrintViewUrl(origin, design)}`,
   ];

@@ -19,11 +19,15 @@ const contactLine = (art: Art, fields: ("phone" | "email" | "website" | "address
 
 /** The design's own scheme, or a single dark ink when full colour is off. */
 function schemeFor(template: string, art: Art, colour = true): CardScheme & { paper: string } {
-  const scheme = cardScheme(template, "back", art.brand, "paper");
+  const scheme = cardScheme(template, "back", art.brand, "paper", art.paper);
   const paper = colour ? (scheme.paper ?? ONE_COLOUR) : ONE_COLOUR;
   if (colour) return { ...scheme, paper };
   return { paper, dark: true, ink: "#ffffff", soft: "#e4e4e4", metal: "#d9d9d9", tone: "#5a5a5a" };
 }
+
+/** The design's colour as text on white paper; colours too pale for that become dark ink. */
+const onWhite = (scheme: CardScheme & { paper: string }) => (scheme.dark ? scheme.paper : "#1f1c19");
+const foilFor = (scheme: CardScheme, art: Art) => (scheme.dark ? art.foil : art.foilDeep);
 
 /** Pattern lines warmed with the design's gold. */
 const warmed = (scheme: CardScheme & { paper: string }, amount = 0.4) => ({ ...scheme, tone: mix(scheme.paper, scheme.metal, amount) });
@@ -36,7 +40,8 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
   const { width, height } = LETTERHEAD;
   const colour = art.has("colour");
   const scheme = schemeFor(template, art, colour);
-  const gold = colour ? GOLD_ON_LIGHT : ONE_COLOUR;
+  // The Noir sheet has no coloured area, so its frame and lines take the picked colour.
+  const gold = !colour ? ONE_COLOUR : template === "noir" && art.paper && scheme.dark ? scheme.paper : GOLD_ON_LIGHT;
   const grey = colour ? undefined : { filter: "grayscale(1)" };
   const tagline = art.details.tagline.trim();
   const heirloom = template === "heirloom";
@@ -48,7 +53,7 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
     <>
       {art.has("watermark") && (
         <g opacity={0.08} style={grey}>
-          <Mark art={art} id="w" x={middle - 95} y={166} width={190} height={180} align="middle" dark={false} fill={scheme.paper} />
+          <Mark art={art} id="w" x={middle - 95} y={166} width={190} height={180} align="middle" dark={false} fill={onWhite(scheme)} />
         </g>
       )}
       <g style={grey}>
@@ -68,7 +73,7 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
               <StarLattice art={art} scheme={warmed(scheme, 0.46)} glossy={false} x={4} y={12} width={38} height={height} size={30} />
             </svg>
             <path d={`M38 0V${height}M41 0V${height}`} stroke={gold} strokeWidth={0.9} />
-            <Mark art={art} id="l" x={left} y={24} width={210} height={tagline ? 64 : 74} dark={false} fill={scheme.paper} />
+            <Mark art={art} id="l" x={left} y={24} width={210} height={tagline ? 64 : 74} dark={false} fill={onWhite(scheme)} />
             <Caps x={left} y={100} size={5.6} max={right - left} fill={gold}>{tagline}</Caps>
             <path d={`M${left} 109H${right}`} stroke={gold} strokeWidth={0.7} />
           </>
@@ -80,7 +85,7 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
               <Contours art={art} scheme={scheme} glossy={false} width={width} height={92} />
             </svg>
             <path d={`M0 93.2H${width}`} stroke={gold} strokeWidth={1.6} />
-            <Mark art={art} id="l" x={34} y={12} width={220} height={tagline ? 58 : 68} dark fill={scheme.metal} />
+            <Mark art={art} id="l" x={34} y={12} width={220} height={tagline ? 58 : 68} dark={scheme.dark} fill={scheme.metal} />
             <Caps x={34} y={83} size={5.8} max={right - 34} fill={scheme.metal}>{tagline}</Caps>
             <path d={`M0 ${height - 7}H${width}V${height}H0Z`} fill={scheme.paper} />
           </>
@@ -97,7 +102,7 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
       ))}
       <path d={`M${left} 372H${left + 78}`} stroke={NOTE} strokeWidth={0.5} />
       <path d={`M${middle - 24} 437H${middle + 24}`} stroke={gold} strokeWidth={0.7} />
-      <Fit font="fine" weight={500} track={0.03} x={middle} y={451} size={7.6} max={right - left - 8} textAnchor="middle" fill={colour ? mix(scheme.paper, "#000000", 0.1) : ONE_COLOUR}>
+      <Fit font="fine" weight={500} track={0.03} x={middle} y={451} size={7.6} max={right - left - 8} textAnchor="middle" fill={colour ? mix(onWhite(scheme), "#000000", 0.1) : ONE_COLOUR}>
         {contactLine(art, ["phone", "email", "website"])}
       </Fit>
       <Fit font="fine" x={middle} y={462} size={7} max={right - left - 8} textAnchor="middle" fill={NOTE}>{art.details.address.trim()}</Fit>
@@ -114,11 +119,11 @@ export const folderPaper = (template: string, art: Art) => schemeFor(template, a
 export function FolderFront({ template, art }: PaperArtProps) {
   const { width, height } = FOLDER;
   const scheme = schemeFor(template, art);
-  const metal = art.has("foil") ? art.foil : scheme.metal;
+  const metal = art.has("foil") ? foilFor(scheme, art) : scheme.metal;
   const raised = art.has("emboss") ? { filter: art.raise } : {};
   const pattern = { art, glossy: art.has("uv") };
   const tagline = art.details.tagline.trim();
-  const mark = { art, id: "o", fill: scheme.metal, dark: true, foiled: art.has("foil") };
+  const mark = { art, id: "o", fill: scheme.metal, dark: scheme.dark, foiled: art.has("foil"), foil: foilFor(scheme, art) };
   const line = contactLine(art, ["phone", "website"]);
   const rows = contactRows(art.details);
   const contacts = { rows, font: "fine" as const, fill: scheme.soft, iconFill: scheme.metal, size: 9.4, gap: 15 };
@@ -131,7 +136,7 @@ export function FolderFront({ template, art }: PaperArtProps) {
         </svg>
         <path d={`M104 0V${height}M108.5 0V${height}`} stroke={metal} strokeWidth={1.1} />
         <circle cx={112} cy={150} r={80} fill={scheme.paper} stroke={metal} strokeWidth={1.2} />
-        <g {...raised}><Mark {...mark} {...roundSpace(art, 112, 150, 80)} /></g>
+        <g {...raised}><Mark {...mark} {...roundSpace(art, scheme.dark, 112, 150, 80)} /></g>
         <Caps x={133} y={275} size={7} max={184} fill={scheme.soft}>{tagline}</Caps>
         {tagline && <path d="M133 290H163" stroke={metal} strokeWidth={1.4} />}
         <Contacts {...contacts} x={133} bottom={444} width={186} />
@@ -170,7 +175,7 @@ export function FolderFront({ template, art }: PaperArtProps) {
 export function FolderBack({ template, art }: PaperArtProps) {
   const { width, height } = FOLDER;
   const scheme = schemeFor(template, art);
-  const metal = art.has("foil") ? art.foil : scheme.metal;
+  const metal = art.has("foil") ? foilFor(scheme, art) : scheme.metal;
   const pattern = { art, glossy: art.has("uv") };
   return (
     <>
@@ -178,7 +183,7 @@ export function FolderBack({ template, art }: PaperArtProps) {
       {template === "emerald" && <Rays {...pattern} scheme={warmed(scheme, 0.3)} x={0} y={0} from={0} to={90} count={22} reach={640} radii={[74, 88, 142]} />}
       {template === "noir" && <Rays {...pattern} scheme={scheme} x={width / 2} y={height + 10} from={180} to={360} count={40} reach={620} radii={[62, 76, 128]} />}
       <circle cx={width / 2} cy={height / 2} r={72} fill={scheme.paper} stroke={metal} strokeWidth={1} />
-      <Mark art={art} id="ob" {...roundSpace(art, width / 2, height / 2, 72)} dark fill={scheme.metal} foiled={art.has("foil")} />
+      <Mark art={art} id="ob" {...roundSpace(art, scheme.dark, width / 2, height / 2, 72)} dark={scheme.dark} fill={scheme.metal} foiled={art.has("foil")} foil={foilFor(scheme, art)} />
     </>
   );
 }
@@ -244,7 +249,7 @@ export function EnvelopeBack({ template, art }: PaperArtProps) {
   const middle = width / 2;
   const flap = `M0 0H${width}L${width - 46} 112Q${width - 52} 124 ${width - 66} 124H66Q52 124 46 112Z`;
   const pattern = { art, scheme: warmed(scheme), glossy: false };
-  const metal = art.has("foil") ? art.foil : scheme.metal;
+  const metal = art.has("foil") ? foilFor(scheme, art) : scheme.metal;
   return (
     <>
       <path d={`M0 ${height}L74 96M${width} ${height}L${width - 74} 96`} stroke="#000000" strokeOpacity={0.12} strokeWidth={1} />
@@ -257,7 +262,7 @@ export function EnvelopeBack({ template, art }: PaperArtProps) {
           {template === "heirloom" && <StarLattice {...pattern} x={12} y={14} width={width} height={124} size={38} />}
           {template === "contour" && <Contours {...pattern} scheme={scheme} width={width} height={124} />}
           <circle cx={middle} cy={60} r={50} fill={scheme.paper} stroke={metal} strokeWidth={1.1} />
-          <Mark art={art} id="eb" {...roundSpace(art, middle, 60, 50)} dark fill={scheme.metal} foiled={art.has("foil")} />
+          <Mark art={art} id="eb" {...roundSpace(art, scheme.dark, middle, 60, 50)} dark={scheme.dark} fill={scheme.metal} foiled={art.has("foil")} foil={foilFor(scheme, art)} />
         </g>
       )}
       <path d={flap} fill="none" stroke={printed ? metal : "#000000"} strokeOpacity={printed ? 1 : 0.18} strokeWidth={printed ? 1.6 : 0.8} />
@@ -308,7 +313,7 @@ function Month({ month, x, y, width, height, accent, title }: { month: number; x
 function CalendarPanel({ template, art, width, height }: PaperArtProps & { width: number; height: number }) {
   const scheme = schemeFor(template, art);
   const foiled = art.has("foil");
-  const metal = foiled ? art.foil : scheme.metal;
+  const metal = foiled ? foilFor(scheme, art) : scheme.metal;
   const pattern = { art, scheme: warmed(scheme), glossy: false };
   const tall = height > width;
   const middle = width / 2;
@@ -329,7 +334,7 @@ function CalendarPanel({ template, art, width, height }: PaperArtProps & { width
           <path d={`M${middle - spaceWidth / 2 - 13} ${top - 16}H${middle + spaceWidth / 2 + 13}V${top + spaceHeight + 16}H${middle - spaceWidth / 2 - 13}Z`} fill={scheme.paper} stroke={metal} strokeWidth={1.1} />
         </>
       )}
-      <Mark art={art} id="c" x={middle - spaceWidth / 2} y={top} width={spaceWidth} height={spaceHeight} align="middle" dark fill={scheme.metal} foiled={foiled} />
+      <Mark art={art} id="c" x={middle - spaceWidth / 2} y={top} width={spaceWidth} height={spaceHeight} align="middle" dark={scheme.dark} fill={scheme.metal} foiled={foiled} foil={foilFor(scheme, art)} />
     </svg>
   );
 }
@@ -342,7 +347,7 @@ export function CalendarArt({ template, art, wall }: PaperArtProps & { wall: boo
   const gold = GOLD_ON_LIGHT;
   const ivory = template === "ivory";
   const lineText = contactLine(art, ["phone", "website"]) || art.details.tagline.trim();
-  const month = { accent: gold, title: scheme.paper };
+  const month = { accent: gold, title: onWhite(scheme) };
   const brandRow = (x: number, y: number, width: number, height: number) => (
     <>
       <Mark art={art} id="c" x={x} y={y} width={width * 0.54} height={height} dark={false} fill={gold} foiled={foiled} foil={art.foilDeep} />
@@ -460,14 +465,20 @@ export function IdCardArt({ template, art }: PaperArtProps) {
           <path d="M0 448H286V456H0Z" fill={scheme.paper} />
         </>
       )}
-      <Mark art={art} id="i" x={heirloom ? 62 : 43} y={noir ? 68 : 54} width={heirloom ? 206 : 200} height={noir ? 72 : 86} align="middle" dark={!heirloom} fill={heirloom ? gold : metal} />
+      <Mark art={art} id="i" x={heirloom ? 62 : 43} y={noir ? 68 : 54} width={heirloom ? 206 : 200} height={noir ? 72 : 86} align="middle" dark={!heirloom && scheme.dark} fill={heirloom ? gold : metal} />
       <g transform={`translate(${middle} ${photoY})`}>
         <circle cy={62} r={64} fill={noir ? scheme.paper : "#ffffff"} />
         <clipPath id={`${art.uid}-photo`}><circle cy={62} r={56} /></clipPath>
         <g clipPath={`url(#${art.uid}-photo)`}>
           <circle cy={62} r={57} fill="#e6e0d6" />
-          <circle cy={47} r={22} fill="#b0a697" />
-          <path d="M-46 128C-46 92 -26 78 0 78S46 92 46 128Z" fill="#b0a697" />
+          {art.photo ? (
+            <image href={art.photo} x={-57} y={5} width={114} height={114} preserveAspectRatio="xMidYMin slice" />
+          ) : (
+            <>
+              <circle cy={47} r={22} fill="#b0a697" />
+              <path d="M-46 128C-46 92 -26 78 0 78S46 92 46 128Z" fill="#b0a697" />
+            </>
+          )}
         </g>
         <circle cy={62} r={57} fill="none" stroke={gold} strokeWidth={1.4} />
         <circle cy={62} r={61.5} fill="none" stroke={gold} strokeWidth={0.6} />
