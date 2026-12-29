@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { WhatsAppIcon } from "@/components/product/whatsapp-icon";
 import { Button } from "@/components/ui/button";
+import { PERSONAL_DELIVERY_NOTE } from "@/lib/occasions/terms";
 import type { PackageRow } from "@/lib/occasions/types";
 import { formatBDT, formatPriceRange } from "@/lib/utils";
 import { buildPackageWhatsAppUrl } from "@/lib/whatsapp";
@@ -42,7 +43,9 @@ export function PackageCard({ pack, occasion, productSlugs }: PackageCardProps) 
             ? `${formatPriceRange(pack.price_min ?? 0, pack.price_max ?? 0)} per box`
             : formatBDT(pack.fixed_price ?? 0)}
         </p>
-        {corporate && <p className="mt-0.5 text-sm text-muted-foreground">Min. {pack.min_quantity} boxes</p>}
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          {corporate ? `Min. ${pack.min_quantity} boxes` : PERSONAL_DELIVERY_NOTE}
+        </p>
         {pack.items.length > 0 && (
           <>
             <p className="mt-4 text-xs font-semibold text-ink">What&rsquo;s included</p>
