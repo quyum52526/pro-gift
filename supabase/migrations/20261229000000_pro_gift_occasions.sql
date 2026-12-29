@@ -291,11 +291,11 @@ insert into public.occasions
   (slug, name, occasion_group, accent_colour, sort_order, title, meta_description, intro)
 values
   ('ramadan-gifts', 'Ramadan Gifts', 'seasonal', '#2f6f4f', 1,
-   'Ramadan Gifts in Bangladesh | Pro Gift',
-   'Ramadan gifts for family, colleagues and clients in Bangladesh. Order a single gift or boxes for your whole team on WhatsApp, delivered across Bangladesh.',
+   'Ramadan Gifts & Gift Boxes in Bangladesh | Pro Gift',
+   'Ramadan gifts and gift boxes for family, colleagues and clients in Bangladesh. Order one gift or boxes for your whole team on WhatsApp.',
    'Send a thoughtful gift this Ramadan, to someone at home or to everyone you work with. Order one gift for a person you care about, or boxes with your company logo for your team and clients.'),
   ('eid-gifts', 'Eid Gifts', 'seasonal', '#8a6a14', 2,
-   'Eid Gifts in Bangladesh | Pro Gift',
+   'Eid Gifts & Gift Boxes in Bangladesh | Pro Gift',
    'Eid gifts in Bangladesh for loved ones, employees and business partners. Choose one gift or order in bulk with your company logo. Order on WhatsApp.',
    'Say Eid Mubarak with a gift people keep using after the holiday. Choose a single gift for family and friends, or order for your employees and business partners with your company logo.'),
   ('valentines-day-gifts', 'Valentine''s Day Gifts', 'seasonal', '#b8325a', 3,
@@ -310,9 +310,9 @@ values
    'Birthday Gifts in Bangladesh | Pro Gift',
    'Birthday gifts in Bangladesh for friends, family and colleagues. Order from a single piece on WhatsApp, or plan employee birthday gifts with your logo.',
    'Make someone''s birthday feel noticed. Order a single gift for a friend or family member, or plan birthday gifts for your employees with your company logo.'),
-  ('marriage-day-gifts', 'Marriage Day Gifts', 'personal', '#9a4a72', 6,
-   'Marriage Day Gifts in Bangladesh | Pro Gift',
-   'Marriage day gifts in Bangladesh for couples, weddings and anniversaries. Choose a gift, send us the code on WhatsApp, delivered across Bangladesh.',
+  ('marriage-day-gifts', 'Marriage Day & Anniversary Gifts', 'personal', '#9a4a72', 6,
+   'Marriage Day & Anniversary Gifts in Bangladesh | Pro Gift',
+   'Marriage day, wedding and anniversary gifts in Bangladesh. Choose a gift, send us the code on WhatsApp and we deliver it across Bangladesh.',
    'Celebrate a wedding or an anniversary with a gift the couple can enjoy together. Choose a gift, send us the code on WhatsApp and we will take it from there.');
 
 commit;

@@ -14,6 +14,9 @@ const TITLE = "Gifts by Occasion in Bangladesh | Pro Gift";
 const DESCRIPTION =
   "Find gifts by occasion, from festivals to birthdays and weddings. Order a single gift or boxes for your company on WhatsApp, delivered across Bangladesh.";
 
+/** Shorter card names for occasions whose full name (the H1) wraps on the card. */
+const CARD_NAMES: Record<string, string> = { "marriage-day-gifts": "Marriage Day" };
+
 export async function generateMetadata(): Promise<Metadata> {
   if ((await getOccasions()).length === 0) return {};
   return {
@@ -75,7 +78,7 @@ export default async function OccasionsPage() {
                       <span className="flex flex-1 flex-col p-5">
                         <span className="flex items-center gap-2 font-semibold text-ink transition-colors group-hover:text-teal">
                           <OccasionMotif slug={occasion.slug} className="size-5 shrink-0 text-(--occasion-accent)" />
-                          {occasion.name}
+                          {CARD_NAMES[occasion.slug] ?? occasion.name}
                         </span>
                         <span className="mt-1 line-clamp-3 text-sm leading-6 text-muted-foreground">
                           {occasion.intro}
