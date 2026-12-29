@@ -6,6 +6,7 @@ import { ChevronDown, ImageUp, Maximize2, RefreshCw, Trash2 } from "lucide-react
 import { WhatsAppIcon } from "@/components/product/whatsapp-icon";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
+  availableOptions,
   canFinishBothSides,
   defaultChoice,
   estimatePrice,
@@ -374,12 +375,15 @@ function StudioSection({ section, choice, onChoice, shown, own, logo, brand, rea
         <div className="flex flex-wrap items-center gap-2.5">
           {section.variants?.map((variant) => (
             <label key={variant.id} className={optionClass(choice.variant === variant.id)}>
-              <input type="radio" name={`${section.id}-variant`} checked={choice.variant === variant.id} onChange={() => onChoice({ ...choice, variant: variant.id })} className="size-4 accent-teal" />
+              <input type="radio" name={`${section.id}-variant`} checked={choice.variant === variant.id} onChange={() => {
+                  onChoice({ ...choice, variant: variant.id });
+                  setHelp(variant.help ? `${variant.label}: ${variant.help}` : null);
+                }} className="size-4 accent-teal" />
               {variant.label}
             </label>
           ))}
           {section.variants && <span aria-hidden className="mx-1 hidden h-7 w-px bg-border sm:block" />}
-          {section.options.map((option) => (
+          {availableOptions(section, choice).map((option) => (
             <label key={option.id} className={optionClass(choice.options.includes(option.id))}>
               <input type="checkbox" checked={choice.options.includes(option.id)} onChange={(event) => toggle(option.id, event.target.checked)} className="size-4 accent-teal" />
               {option.label}

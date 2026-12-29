@@ -8,7 +8,8 @@ interface PaperArtProps {
 }
 
 const ONE_COLOUR = "#2b2b2b";
-const DEFAULT_ACCENT = "#1f6f8b";
+const DEFAULT_ACCENT = "#15293f";
+const GOLD = "#c2a061";
 
 const companyOf = (art: Art) => art.details.company.trim() || "Your company";
 const contactLine = (art: Art, fields: ("phone" | "email" | "website" | "address")[]) =>
@@ -32,9 +33,9 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
         {template === "band" && (
           <>
             <path d="M0 0H345V62H0Z" fill={accent} />
-            <path d="M0 62H345V66H0Z" fill={mix(accent, "#000000", 0.3)} />
+            <path d="M0 62H345V64.5H0Z" fill={GOLD} />
             <Mark art={art} id="l" x={28} y={14} size={35} fill={inkOn(accent)} ink={accent} plate />
-            <Fit x={74} y={36} size={16} weight={700} max={240} fill={inkOn(accent)}>{company}</Fit>
+            <Fit x={74} y={36} size={20.5} font="serif" weight={600} max={240} fill={inkOn(accent)}>{company}</Fit>
             <Fit x={74} y={48} size={7} max={240} fill={inkOn(accent)}>{art.details.tagline.trim()}</Fit>
             <path d="M0 479H345V493H0Z" fill={accent} />
           </>
@@ -42,16 +43,16 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
         {template === "side" && (
           <>
             <path d="M0 0H36V493H0Z" fill={accent} />
-            <path d="M36 0H40V493H36Z" fill={mix(accent, "#ffffff", 0.55)} />
+            <path d="M36 0H40V493H36Z" fill={GOLD} />
             <Mark art={art} id="l" x={62} y={26} size={36} fill={accent} ink={inkOn(accent)} />
-            <Fit x={108} y={46} size={16} weight={700} max={210} fill={text}>{company}</Fit>
+            <Fit x={108} y={46} size={20.5} font="serif" weight={600} max={210} fill={text}>{company}</Fit>
             <Fit x={108} y={58} size={7} max={210} fill="#5b6670">{art.details.tagline.trim()}</Fit>
           </>
         )}
         {template === "centre" && (
           <>
             <Mark art={art} id="l" x={153.5} y={18} size={38} fill={accent} ink={inkOn(accent)} />
-            <Fit x={172.5} y={73} size={15} weight={700} max={280} textAnchor="middle" fill={text}>{company}</Fit>
+            <Fit x={172.5} y={73} size={19.2} font="serif" weight={600} max={280} textAnchor="middle" fill={text}>{company}</Fit>
             <path d="M30 84H315" stroke={text} strokeWidth={1} />
             <path d="M30 87H315" stroke={text} strokeWidth={0.4} />
           </>
@@ -109,7 +110,7 @@ export function FolderArt({ template, art }: PaperArtProps) {
       )}
       <g {...raised}>
         <Mark art={art} id="o" x={template === "line" ? 30 : 116} y={92} size={template === "line" ? 78 : 92} fill={full ? ink : accent} ink={full ? accent : foiled ? "#ffffff" : ink} foiled={foiled} plate={full} />
-        <Fit x={template === "line" ? 30 : 162} y={template === "line" ? 204 : 216} size={25} weight={700} max={280} textAnchor={template === "line" ? "start" : "middle"} fill={strong}>
+        <Fit x={template === "line" ? 30 : 162} y={template === "line" ? 204 : 216} size={32} font="serif" weight={600} max={280} textAnchor={template === "line" ? "start" : "middle"} fill={strong}>
           {company}
         </Fit>
       </g>
@@ -133,12 +134,12 @@ export function EnvelopeArt({ template, art }: PaperArtProps) {
         {template === "edge" && (
           <>
             <path d="M0 0H26V293H0Z" fill={accent} />
-            <path d="M26 0H31V293H26Z" fill={mix(accent, "#ffffff", 0.55)} />
+            <path d="M26 0H29V293H26Z" fill={GOLD} />
           </>
         )}
         {template === "wave" && (
           <>
-            <path d="M0 262C140 226 260 292 400 258S560 222 595 236V293H0Z" fill={mix(accent, "#ffffff", 0.55)} />
+            <path d="M0 262C140 226 260 292 400 258S560 222 595 236V293H0Z" fill={GOLD} />
             <path d="M0 278C150 246 280 304 420 272S565 244 595 254V293H0Z" fill={accent} />
           </>
         )}
@@ -146,7 +147,7 @@ export function EnvelopeArt({ template, art }: PaperArtProps) {
       </g>
       <g style={{ filter: art.has("colour") || foiled ? undefined : "grayscale(1)" }}>
         <Mark art={art} id="e" x={left} y={26} size={44} fill={accent} ink={foiled ? "#ffffff" : inkOn(accent)} foiled={foiled} />
-        <Fit x={left + 56} y={50} size={18} weight={700} max={300} fill={foiled ? art.foil : text}>{companyOf(art)}</Fit>
+        <Fit x={left + 56} y={50} size={23} font="serif" weight={600} max={300} fill={foiled ? art.foil : text}>{companyOf(art)}</Fit>
       </g>
       <Fit x={left + 56} y={65} size={9} max={300} fill="#4a4a4a">{art.details.address.trim() || art.details.tagline.trim()}</Fit>
       {!art.has("window") && (
@@ -240,7 +241,7 @@ export function CalendarArt({ template, art, wall }: PaperArtProps & { wall: boo
     return (
       <>
         <Mark art={art} id="c" x={x} y={y} size={36} fill={onColour ? ink : accent} ink={onColour ? accent : foiled ? "#ffffff" : inkOn(accent)} foiled={foiled} plate={onColour} />
-        <Fit x={x + 46} y={y + 17} size={15} weight={700} max={width - 46} fill={foiled ? art.foil : ink}>{companyOf(art)}</Fit>
+        <Fit x={x + 46} y={y + 17} size={19.2} font="serif" weight={600} max={width - 46} fill={foiled ? art.foil : ink}>{companyOf(art)}</Fit>
         <Fit x={x + 46} y={y + 30} size={8.5} max={width - 46} fill={onColour ? ink : "#4a4a4a"}>
           {rows.map((row) => row.text).join("  |  ") || art.details.tagline.trim()}
         </Fit>
@@ -322,18 +323,18 @@ export function IdCardArt({ template, art }: PaperArtProps) {
       {template === "solid" && <path d={`M0 0H286V${header}H0Z`} fill={accent} />}
       {template === "arc" && (
         <>
-          <path d="M0 0H286V150C220 206 66 206 0 150Z" fill={mix(accent, "#ffffff", 0.5)} />
+          <path d="M0 0H286V142C220 198 66 198 0 142Z" fill={GOLD} />
           <path d="M0 0H286V138C220 194 66 194 0 138Z" fill={accent} />
         </>
       )}
       {template === "stripe" && (
         <>
           <path d="M0 0H20V456H0Z" fill={accent} />
-          <path d="M20 0H25V456H20Z" fill={mix(accent, "#ffffff", 0.5)} />
+          <path d="M20 0H23V456H20Z" fill={GOLD} />
         </>
       )}
       <Mark art={art} id="i" x={template === "stripe" ? 44 : 30} y={56} size={34} fill={header ? ink : accent} ink={header ? accent : ink} plate={header > 0} />
-      <Fit x={template === "stripe" ? 88 : 74} y={78} size={15} weight={700} max={template === "stripe" ? 180 : 190} fill={header ? ink : text}>{companyOf(art)}</Fit>
+      <Fit x={template === "stripe" ? 88 : 74} y={78} size={19.2} font="serif" weight={600} max={template === "stripe" ? 180 : 190} fill={header ? ink : text}>{companyOf(art)}</Fit>
       <g transform={`translate(${template === "stripe" ? 155 : 143} ${photoY})`}>
         <circle cy={62} r={62} fill="#ffffff" />
         <clipPath id={`${art.uid}-photo`}><circle cy={62} r={57} /></clipPath>

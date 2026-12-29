@@ -2,12 +2,13 @@
 
 import * as React from "react";
 
-import type { PrintChoice, SectionId } from "@/lib/printing/catalog";
+import { activeOptions, getPrintSection, type PrintChoice, type SectionId } from "@/lib/printing/catalog";
 import type { PrintDetails } from "@/lib/printing/share";
 import { cn } from "@/lib/utils";
 import type { Art, PrintLogo } from "./art-kit";
-import { CARD_HEIGHT, CARD_WIDTH, CardBack, cardColours, CardFront } from "./card-art";
+import { CARD_HEIGHT, CARD_WIDTH, CardBack, CardFront, cardScheme, cardSurface, type CardMaterial } from "./card-art";
 import { CalendarArt, EnvelopeArt, FolderArt, IdCardArt, LetterheadArt } from "./paper-art";
+import { printFontVariables } from "./print-fonts";
 
 /** Every mockup photo in public/printing is framed at this size. */
 const STAGE_WIDTH = 887;
@@ -32,13 +33,15 @@ export function PrintMockup(props: PrintMockupProps) {
   const { section, choice, details, logo, brand, label, className } = props;
   const uid = `p${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const stage = React.useRef<HTMLDivElement>(null);
+  const active = new Set(activeOptions(getPrintSection(section), choice).map(({ id }) => id));
   const art: Art = {
     details,
     logo,
     brand,
-    has: (option) => choice.options.includes(option),
+    has: (option) => active.has(option),
     uid,
     foil: `url(#${uid}-foil)`,
+    foilDeep: `url(#${uid}-foil-deep)`,
     gloss: `url(#${uid}-gloss)`,
     raise: `url(#${uid}-raise)`,
   };
@@ -58,7 +61,7 @@ export function PrintMockup(props: PrintMockupProps) {
       role="img"
       aria-label={label}
       onPointerMove={moveLight}
-      className={cn("relative isolate aspect-[887/666] w-full overflow-hidden bg-surface-tint select-none", className)}
+      className={cn(printFontVariables, "relative isolate aspect-[887/666] w-full overflow-hidden bg-surface-tint select-none", className)}
     >
       <svg width="0" height="0" className="absolute" aria-hidden>
         <Finishes uid={uid} />
@@ -77,6 +80,13 @@ function Finishes({ uid }: { uid: string }) {
         <stop offset=".5" stopColor="#b5852a" />
         <stop offset=".7" stopColor="#edcb72" />
         <stop offset="1" stopColor="#96691a" />
+      </linearGradient>
+      <linearGradient data-light id={`${uid}-foil-deep`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="170" y2="70" spreadMethod="reflect">
+        <stop offset="0" stopColor="#7a5210" />
+        <stop offset=".3" stopColor="#b98a34" />
+        <stop offset=".5" stopColor="#8f631a" />
+        <stop offset=".7" stopColor="#c99c48" />
+        <stop offset="1" stopColor="#7a5210" />
       </linearGradient>
       <linearGradient data-light id={`${uid}-gloss`} gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="330" y2="230" spreadMethod="reflect">
         <stop offset="0" stopColor="#ffffff" stopOpacity=".12" />
@@ -100,15 +110,15 @@ function Finishes({ uid }: { uid: string }) {
       </filter>
       <filter id={`${uid}-raise`} x="-15%" y="-25%" width="130%" height="160%">
         <feGaussianBlur in="SourceAlpha" stdDeviation=".55" result="height" />
-        <feSpecularLighting in="height" surfaceScale="1.6" specularConstant=".5" specularExponent="20" lightingColor="#ffffff" result="shine">
+        <feSpecularLighting in="height" surfaceScale="1.4" specularConstant=".3" specularExponent="20" lightingColor="#fff1cf" result="shine">
           <feDistantLight azimuth="225" elevation="42" />
         </feSpecularLighting>
         <feComposite in="shine" in2="SourceAlpha" operator="in" result="shine" />
         <feOffset in="height" dx="1.1" dy="1.4" result="low" />
-        <feFlood floodColor="#000000" floodOpacity=".55" />
+        <feFlood floodColor="#000000" floodOpacity=".6" />
         <feComposite in2="low" operator="in" result="shadow" />
         <feOffset in="height" dx="-.8" dy="-.9" result="high" />
-        <feFlood floodColor="#ffffff" floodOpacity=".75" />
+        <feFlood floodColor="#ffffff" floodOpacity=".4" />
         <feComposite in2="high" operator="in" result="light" />
         <feMerge>
           <feMergeNode in="light" />
@@ -134,92 +144,129 @@ function cardOutline(has: Art["has"]): string {
 /** Mirrors the outline, so a die-cut card has its cut on the other side when turned over. */
 const MIRROR = `translate(${CARD_WIDTH} 0) scale(-1 1)`;
 
-const DARK_TABLE = new Set(["midnight", "heritage", "minimal"]);
+const TOP_PLACE = "translate(74 268) rotate(-5 170 100) scale(1.72)";
+const UNDER_PLACE = "translate(306 50) rotate(8 170 100) scale(1.58)";
 
-function CardScene({ template, choice, art, flipped = false, onFlip }: PrintMockupProps & { art: Art }) {
-  const table = DARK_TABLE.has(template) ? "grey" : "warm";
-  const outline = cardOutline(art.has);
-  const colours = cardColours(template, art.brand);
-  const printedBack = art.has("both");
-  const edge = art.has("thick") ? 8 : 3;
+type CardSceneProps = PrintMockupProps & { art: Art };
 
-  const side = (face: "front" | "back", transform: string, clipId: string) => {
-    const mirrored = face === "back";
-    const turn = mirrored ? MIRROR : undefined;
-    const paper = face === "front" ? colours.paper : printedBack ? colours.back : "#fbfaf7";
-    const finished = face === "front" || choice.finishBothSides;
-    return (
-      <g transform={transform}>
-        <g fill="#1a1410" fillRule="evenodd">
-          <path d={outline} transform={`translate(${9 + edge} ${13 + edge})${turn ? ` ${turn}` : ""}`} opacity={0.38} filter={`url(#${art.uid}-soft)`} />
-          <path d={outline} transform={`translate(${2 + edge * 0.6} ${3 + edge * 0.8})${turn ? ` ${turn}` : ""}`} opacity={0.42} filter={`url(#${art.uid}-near)`} />
-        </g>
-        {Array.from({ length: edge }, (_, index) => {
-          const depth = (edge - index) * 0.62;
-          return (
-            <path key={index} d={outline} fillRule="evenodd" fill={index % 2 ? "#e4ded2" : "#cfc7b8"} transform={`translate(${depth * 0.55} ${depth})${turn ? ` ${turn}` : ""}`} />
-          );
-        })}
-        <clipPath id={clipId}>
-          <path d={outline} clipRule="evenodd" transform={turn} />
-        </clipPath>
-        <g clipPath={`url(#${clipId})`} style={{ isolation: "isolate" }}>
-          <rect width={CARD_WIDTH} height={CARD_HEIGHT} fill={paper} />
-          {face === "front" ? (
-            <CardFront template={template} art={art} finished={finished} />
-          ) : (
-            printedBack && <CardBack template={template} art={art} finished={finished} />
-          )}
-          {art.has("uv") && finished && (face === "front" || printedBack) && (
-            <UvPattern gloss={art.gloss} at={face === "back" ? UV_BACK : (UV_FRONT[template] ?? UV_CORNER)} />
-          )}
-          {/* The table's own light falls across the card too. */}
-          <image href={`/printing/shade-${table}.webp`} x={-150} y={-120} width={600} height={451} preserveAspectRatio="none" style={{ mixBlendMode: "multiply" }} opacity={0.75} />
-        </g>
-        <path d={outline} transform={turn} fill="none" stroke="#ffffff" strokeOpacity={0.35} strokeWidth={0.6} />
-      </g>
-    );
-  };
-
+function CardScene(props: CardSceneProps) {
+  const { template, choice, art, flipped = false, onFlip } = props;
+  const material = (choice.variant ?? "paper") as CardMaterial;
+  const surface = `/printing/surface-${cardSurface(template)}.webp`;
   const top = flipped ? "back" : "front";
-  const under = flipped ? "front" : "back";
+
   return (
     <svg viewBox={`0 0 ${STAGE_WIDTH} ${STAGE_HEIGHT}`} className="absolute inset-0 size-full" aria-hidden>
-      <image href={`/printing/surface-${table}.webp`} width={STAGE_WIDTH} height={STAGE_HEIGHT} preserveAspectRatio="none" />
-      <g onClick={onFlip} className={onFlip ? "cursor-pointer" : undefined}>
-        {side(under, "translate(292 62) rotate(7 170 100) scale(1.56)", `${art.uid}-under`)}
-      </g>
-      {/* A new key restarts the slide-in when the sides swap. */}
-      <g key={top} className={onFlip ? "pg-card-swap" : undefined}>
-        {side(top, "translate(92 262) rotate(-5 170 100) scale(1.66)", `${art.uid}-top`)}
-      </g>
+      <defs>
+        <linearGradient id={`${art.uid}-light`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity=".15" />
+          <stop offset=".45" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000000" stopOpacity=".24" />
+        </linearGradient>
+      </defs>
+      <image href={surface} width={STAGE_WIDTH} height={STAGE_HEIGHT} preserveAspectRatio="none" />
+      {material === "paper" ? (
+        <>
+          <g onClick={onFlip} className={onFlip ? "cursor-pointer" : undefined}>
+            <PaperCard {...props} face={flipped ? "front" : "back"} place={UNDER_PLACE} layer="under" />
+          </g>
+          {/* A new key restarts the slide-in when the sides swap. */}
+          <g key={top} className={onFlip ? "pg-card-swap" : undefined}>
+            <PaperCard {...props} face={top} place={TOP_PLACE} layer="top" />
+          </g>
+        </>
+      ) : (
+        <PlasticCards {...props} material={material} surface={surface} />
+      )}
     </svg>
   );
 }
 
-/** Ring centre and sizes, placed where each design has no text. */
-interface UvPlace {
-  x: number;
-  y: number;
-  radii: readonly number[];
-}
-const UV_CORNER: UvPlace = { x: 334, y: 6, radii: [26, 44, 62, 80] };
-const UV_FRONT: Record<string, UvPlace> = {
-  diagonal: { x: 334, y: 196, radii: [26, 44, 62] },
-  minimal: { x: 340, y: 112, radii: [14, 28] },
-};
-const UV_BACK: UvPlace = { x: 6, y: 194, radii: [30, 50, 70, 90] };
+function PaperCard({ template, choice, art, brand, face, place, layer }: CardSceneProps & { face: "front" | "back"; place: string; layer: "top" | "under" }) {
+  const outline = cardOutline(art.has);
+  const turn = face === "back" ? MIRROR : undefined;
+  const shifted = (x: number, y: number) => `translate(${x} ${y})${turn ? ` ${turn}` : ""}`;
+  const scheme = cardScheme(template, face, brand, "paper");
+  const blank = face === "back" && !art.has("both");
+  const finished = face === "front" || choice.finishBothSides;
+  const clipId = `${art.uid}-${layer}`;
+  // The card behind lies on a small stack; the one in front is a single card.
+  const edge = (layer === "under" ? 9 : 2) + (art.has("thick") ? 4 : 0);
+  const paper = blank ? "#f6f2ea" : (scheme.paper ?? "#ffffff");
+  const Art = face === "front" ? CardFront : CardBack;
 
-function UvPattern({ gloss, at }: { gloss: string; at: UvPlace }) {
   return (
-    <g fill="none" strokeWidth={9}>
-      {at.radii.map((radius) => (
-        <React.Fragment key={radius}>
-          <circle cx={at.x} cy={at.y} r={radius} stroke="#000000" strokeOpacity={0.12} />
-          <circle cx={at.x} cy={at.y} r={radius} stroke={gloss} />
-        </React.Fragment>
-      ))}
+    <g transform={place}>
+      <g fill="#0b0806" fillRule="evenodd">
+        <path d={outline} transform={shifted(12 + edge, 17 + edge)} opacity={0.5} filter={`url(#${art.uid}-soft)`} />
+        <path d={outline} transform={shifted(3 + edge * 0.7, 4 + edge)} opacity={0.55} filter={`url(#${art.uid}-near)`} />
+      </g>
+      {Array.from({ length: edge }, (_, index) => {
+        const depth = (edge - index) * 1.05;
+        return <path key={index} d={outline} fillRule="evenodd" fill={index % 2 ? "#e9e3d7" : "#a79c8a"} transform={shifted(depth * 0.5, depth)} />;
+      })}
+      <clipPath id={clipId}>
+        <path d={outline} clipRule="evenodd" transform={turn} />
+      </clipPath>
+      <g clipPath={`url(#${clipId})`} style={{ isolation: "isolate" }}>
+        <rect width={CARD_WIDTH} height={CARD_HEIGHT} fill={paper} />
+        {!blank && <Art template={template} art={art} scheme={scheme} finished={finished} />}
+        {/* Paper grain, then the light of the room. */}
+        <image href="/printing/grain.webp" width={CARD_WIDTH} height={CARD_HEIGHT} preserveAspectRatio="none" style={{ mixBlendMode: "overlay" }} opacity={0.55} />
+        <rect width={CARD_WIDTH} height={CARD_HEIGHT} fill={`url(#${art.uid}-light)`} />
+      </g>
+      <path d={outline} transform={turn} fill="none" stroke="#ffffff" strokeOpacity={scheme.dark && !blank ? 0.22 : 0.5} strokeWidth={0.5} />
     </g>
+  );
+}
+
+/** Two see-through PVC cards. Only text and logo are printed, so the table shows through. */
+function PlasticCards({ template, art, brand, flipped = false, onFlip, material, surface }: CardSceneProps & { material: CardMaterial; surface: string }) {
+  const scheme = cardScheme(template, "front", brand, material);
+  const outline = cardOutline((option) => option === "round" || art.has(option));
+  const table = <image href={surface} width={STAGE_WIDTH} height={STAGE_HEIGHT} preserveAspectRatio="none" />;
+
+  const card = (layer: "top" | "under", place: string, reversed: boolean, behind: React.ReactNode) => {
+    const turn = reversed ? MIRROR : undefined;
+    const clipId = `${art.uid}-${layer}`;
+    return (
+      <>
+        <g transform={place} fill="#0b0806" fillRule="evenodd">
+          <path d={outline} transform={`translate(8 12)${turn ? ` ${turn}` : ""}`} opacity={material === "clear" ? 0.24 : 0.34} filter={`url(#${art.uid}-soft)`} />
+        </g>
+        <clipPath id={clipId}>
+          <path d={outline} clipRule="evenodd" transform={turn ? `${place} ${turn}` : place} />
+        </clipPath>
+        <g clipPath={`url(#${clipId})`}>
+          {material === "frosted" && <g filter={`url(#${art.uid}-frost)`}>{table}{behind}</g>}
+          <rect width={STAGE_WIDTH} height={STAGE_HEIGHT} fill="#ffffff" opacity={material === "frosted" ? (scheme.dark ? 0.17 : 0.42) : scheme.dark ? 0.05 : 0.14} />
+          <g transform={place}>
+            <rect width={CARD_WIDTH} height={CARD_HEIGHT} fill={`url(#${art.uid}-sweep)`} opacity={material === "clear" ? 0.75 : 0.5} />
+            {/* From behind, the print is seen through the plastic, reversed. */}
+            <g transform={turn} opacity={reversed ? 0.62 : 1}>
+              <CardFront template={template} art={art} scheme={scheme} finished={!reversed} />
+            </g>
+          </g>
+        </g>
+        <g transform={turn ? `${place} ${turn}` : place} fill="none">
+          <path d={outline} stroke="#ffffff" strokeOpacity={scheme.dark ? 0.6 : 0.95} strokeWidth={1.1} />
+          <path d={outline} stroke="#000000" strokeOpacity={0.22} strokeWidth={0.5} transform="translate(.7 .8)" />
+        </g>
+      </>
+    );
+  };
+
+  const under = card("under", UNDER_PLACE, !flipped, null);
+  return (
+    <>
+      <filter id={`${art.uid}-frost`} filterUnits="userSpaceOnUse" x="0" y="0" width={STAGE_WIDTH} height={STAGE_HEIGHT}>
+        <feGaussianBlur stdDeviation="7" />
+      </filter>
+      <g onClick={onFlip} className={onFlip ? "cursor-pointer" : undefined}>{under}</g>
+      <g key={String(flipped)} className={onFlip ? "pg-card-swap" : undefined}>
+        {card("top", TOP_PLACE, flipped, under)}
+      </g>
+    </>
   );
 }
 

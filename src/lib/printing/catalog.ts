@@ -16,6 +16,8 @@ export interface PrintOption {
   price: Range;
   /** Costs more when applied to both sides of a visiting card. */
   finish?: boolean;
+  /** Offered only with these variants, e.g. emboss needs paper. */
+  only?: readonly string[];
   defaultOn?: boolean;
 }
 
@@ -29,7 +31,9 @@ export interface PrintSection {
   pricing: "lot" | "piece";
   quantities: readonly { pieces: number; factor: number }[];
   defaultQuantity: number;
-  variants?: readonly { id: string; label: string; base: Range }[];
+  /** Name of the variant choice in messages, e.g. Material. */
+  variantLabel?: string;
+  variants?: readonly { id: string; label: string; base: Range; help?: string }[];
   base: Range;
   options: readonly PrintOption[];
   templates: readonly { id: string; name: string; surcharge?: number }[];
@@ -55,23 +59,29 @@ export const PRINT_SECTIONS: readonly PrintSection[] = [
       { pieces: 2000, factor: 1.8 },
     ],
     defaultQuantity: 1000,
+    variantLabel: "Material",
+    variants: [
+      { id: "paper", label: "Matte paper", base: [700, 1100], help: "Soft matte art card, printed in full colour." },
+      { id: "frosted", label: "Frosted plastic", base: [4800, 6000], help: "Milky see-through PVC. Light glows through it, and it does not tear or get wet." },
+      { id: "clear", label: "Clear plastic", base: [4800, 6000], help: "Glass-clear PVC. Only your text and logo are printed." },
+    ],
     base: [700, 1100],
     options: [
       { id: "die", label: "Die cut", help: "The card is cut to a special shape instead of a plain rectangle.", price: [500, 900] },
-      { id: "emboss", label: "Emboss", help: "Your logo and company name are raised, so you can feel them.", price: [500, 900], finish: true },
-      { id: "uv", label: "Spot UV", help: "A glossy coat on chosen areas that catches the light on a matte card.", price: [400, 700], finish: true },
-      { id: "foil", label: "Gold foil", help: "Your logo and accents are stamped in shiny metallic gold.", price: [900, 1600], finish: true },
-      { id: "round", label: "Round corners", help: "All four corners are cut round.", price: [150, 300] },
-      { id: "thick", label: "Thick card (350 gsm)", help: "A heavier, stiffer card. Look at the edge.", price: [200, 400] },
-      { id: "both", label: "Print both sides", help: "The back is printed too. Untick it for a blank back.", price: [200, 300], defaultOn: true },
+      { id: "emboss", label: "Emboss", help: "Your logo and company name are raised, so you can feel them.", price: [500, 900], finish: true, only: ["paper"] },
+      { id: "uv", label: "Spot UV", help: "The background pattern gets a glossy coat that catches the light on the matte card.", price: [400, 700], finish: true, only: ["paper"] },
+      { id: "foil", label: "Gold foil", help: "Your logo and accents are stamped in shiny metallic gold.", price: [900, 1600], finish: true, defaultOn: true },
+      { id: "round", label: "Round corners", help: "All four corners are cut round.", price: [150, 300], only: ["paper"] },
+      { id: "thick", label: "Thick card (350 gsm)", help: "A heavier, stiffer card. Look at the edge.", price: [200, 400], only: ["paper"] },
+      { id: "both", label: "Print both sides", help: "The back is printed too. Untick it for a blank back.", price: [200, 300], defaultOn: true, only: ["paper"] },
     ],
     templates: [
-      { id: "classic", name: "Classic" },
-      { id: "midnight", name: "Midnight", surcharge: 100 },
-      { id: "diagonal", name: "Diagonal" },
-      { id: "heritage", name: "Heritage" },
-      { id: "bold", name: "Bold colour", surcharge: 100 },
-      { id: "minimal", name: "Minimal" },
+      { id: "noir", name: "Noir" },
+      { id: "ivory", name: "Ivory" },
+      { id: "heirloom", name: "Heirloom" },
+      { id: "emerald", name: "Emerald deco" },
+      { id: "monolith", name: "Monolith" },
+      { id: "contour", name: "Contour" },
     ],
     needsName: true,
   },
@@ -226,12 +236,20 @@ export function defaultChoice(section: PrintSection): PrintChoice {
   };
 }
 
+/** Options that exist for the chosen variant. */
+export function availableOptions(section: PrintSection, choice: PrintChoice): readonly PrintOption[] {
+  return section.options.filter(({ only }) => !only || (choice.variant !== null && only.includes(choice.variant)));
+}
+
+/** Ticked options that really apply. Ticks for another material are remembered but not used. */
+export function activeOptions(section: PrintSection, choice: PrintChoice): readonly PrintOption[] {
+  return availableOptions(section, choice).filter((option) => choice.options.includes(option.id));
+}
+
 /** True when a finish could go on the back too: it is printed and at least one special finish is ticked. */
 export function canFinishBothSides(section: PrintSection, choice: PrintChoice): boolean {
-  return (
-    choice.options.includes("both") &&
-    section.options.some((option) => option.finish && choice.options.includes(option.id))
-  );
+  const active = activeOptions(section, choice);
+  return active.some(({ id }) => id === "both") && active.some(({ finish }) => finish);
 }
 
 const roundTo50 = (amount: number) => Math.round(amount / 50) * 50;
@@ -244,9 +262,10 @@ export function estimatePrice(section: PrintSection, choice: PrintChoice, templa
   const onBack = choice.finishBothSides && canFinishBothSides(section, choice);
 
   const total = ([0, 1] as const).map((end) => {
-    const extras = section.options
-      .filter((option) => choice.options.includes(option.id))
-      .reduce((sum, option) => sum + option.price[end] * (option.finish && onBack ? BOTH_SIDES_FINISH_FACTOR : 1), 0);
+    const extras = activeOptions(section, choice).reduce(
+      (sum, option) => sum + option.price[end] * (option.finish && onBack ? BOTH_SIDES_FINISH_FACTOR : 1),
+      0,
+    );
     const amount = base[end] + surcharge + extras;
     return roundTo50(amount * quantity.factor * (section.pricing === "piece" ? quantity.pieces : 1));
   });

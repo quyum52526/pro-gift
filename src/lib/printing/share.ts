@@ -1,6 +1,7 @@
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { formatPriceRange } from "@/lib/utils";
 import {
+  activeOptions,
   canFinishBothSides,
   estimatePrice,
   getPrintSection,
@@ -104,11 +105,11 @@ export function describePrintDesign(design: SharedPrintDesign): [label: string, 
   const { choice } = design;
   const number = section.templates.findIndex(({ id }) => id === design.template) + 1;
   const variant = section.variants?.find(({ id }) => id === choice.variant)?.label;
-  const options = section.options.filter(({ id }) => choice.options.includes(id)).map(({ label }) => label);
+  const options = activeOptions(section, choice).map(({ label }) => label);
   const [low, high] = estimatePrice(section, choice, design.template);
   return [
     ["Design", `${number}. ${section.templates[number - 1].name}`],
-    ...(variant ? [["Type", variant] as [string, string]] : []),
+    ...(variant ? [[section.variantLabel ?? "Type", variant] as [string, string]] : []),
     ["Options", options.join(", ") || "Standard"],
     ...(canFinishBothSides(section, choice)
       ? [["Special finish on", choice.finishBothSides ? "Both sides" : "Front only"] as [string, string]]
