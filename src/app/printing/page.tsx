@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { OccasionBreadcrumbs } from "@/components/occasion/breadcrumbs";
 import { PrintStudio } from "@/components/printing/print-studio";
-import { DEFAULT_OG_IMAGE, OPEN_GRAPH_DEFAULTS } from "@/lib/site";
+import { OPEN_GRAPH_DEFAULTS, PRINT_OG_IMAGE } from "@/lib/site";
 
 const TITLE = "Office Printing in Bangladesh: Cards, Letterheads | Pro Gift";
 const DESCRIPTION =
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/printing" },
-  openGraph: { ...OPEN_GRAPH_DEFAULTS, title: TITLE, description: DESCRIPTION, url: "/printing", images: [DEFAULT_OG_IMAGE] },
+  openGraph: { ...OPEN_GRAPH_DEFAULTS, title: TITLE, description: DESCRIPTION, url: "/printing", images: [PRINT_OG_IMAGE] },
 };
 
 const STEPS = [

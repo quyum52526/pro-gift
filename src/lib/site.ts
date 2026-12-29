@@ -101,6 +101,13 @@ export const DEFAULT_OG_IMAGE = {
   alt: "Pro Gift – Premium Corporate Gifts in Bangladesh",
 };
 
+export const PRINT_OG_IMAGE = {
+  url: "/printing/share.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Printed visiting cards from Pro Gift",
+};
+
 /** Page-level openGraph replaces the root one entirely, so pages spread these back in. */
 export const OPEN_GRAPH_DEFAULTS = {
   type: "website",
