@@ -488,6 +488,12 @@
     background: var(--color-surface);
   }
 
+  /* ---------- printing mockups ---------- */
+  /* The visiting card side that was behind slides to the top. */
+  .pg-card-swap {
+    animation: pg-card-swap 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
   /* ---------- footer ---------- */
   .pg-coin {
     position: absolute;
@@ -620,6 +626,10 @@
 @keyframes pg-mq {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
+}
+@keyframes pg-card-swap {
+  from { opacity: 0.35; transform: translate(90px, -120px) rotate(7deg); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes pg-coin {
   from { transform: rotateX(-12deg) rotateY(0deg); }

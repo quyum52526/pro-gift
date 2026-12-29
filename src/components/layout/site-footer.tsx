@@ -96,6 +96,9 @@ export async function SiteFooter() {
             <Link href="/corporate-gifts-chittagong" className="pg-flink self-start font-semibold">
               Corporate gifts in Chittagong
             </Link>
+            <Link href="/printing" className="pg-flink self-start font-semibold">
+              Office printing
+            </Link>
             {showOccasions && (
               <Link href="/occasions" className="pg-flink self-start font-semibold">
                 Occasions
