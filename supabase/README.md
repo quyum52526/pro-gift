@@ -95,6 +95,19 @@ Admins can create vendors from `/admin/vendors/new`, and vendors confirm a passw
 
 Public enlisting on `/vendor` is unchanged and still needs an email code. Deploy the app code from the same commit right after running it: the old password form calls the function that is no longer callable.
 
+Then run [`migrations/20261229000000_pro_gift_occasions.sql`](migrations/20261229000000_pro_gift_occasions.sql).
+It adds the occasion pages (`/occasions`, `/occasions/<slug>`) and `/admin/occasions`. Additive only; run it once:
+
+| Object | Purpose |
+|---|---|
+| `occasions` | One row per occasion page: name (the H1), title, meta description, intro, hero image, accent colour, separate personal and corporate order-by dates, `published`. Six are seeded, all unpublished. |
+| `packages` | Gift packages. Personal ones have a fixed price; corporate ones have a price range and a minimum quantity. |
+| `package_items` | What's inside: each item is either a catalogue product or free text (dates, chocolates, a card), never both. |
+| `product_occasions` | Products ticked for an occasion. |
+| `pro_gift_save_occasion()`, `pro_gift_save_package()` | Save a row and its links in one transaction, as the signed-in admin. |
+
+Visitors can only read published rows, so draft packages and prices stay private. The app works before this migration runs: the Occasions links stay hidden and `/occasions` returns 404 until an occasion is published.
+
 Deploy the app version that reads `product_categories` together with these migrations: once the table exists, older app code that embeds `categories(...)` directly gets an "ambiguous relationship" error from the API.
 
 Each migration runs in one transaction. If it fails part-way, nothing is created and it can be re-run.

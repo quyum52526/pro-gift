@@ -19,7 +19,8 @@ const PAGES = [
  * Phone/tablet menu (below md). Radix Dialog supplies aria-expanded on the trigger, Escape to close,
  * focus trapping and focus return; each link is a DialogClose so a tap closes the sheet as it navigates.
  */
-export function MobileMenu({ categories }: { categories: ProductCategory[] }) {
+export function MobileMenu({ categories, showOccasions }: { categories: ProductCategory[]; showOccasions: boolean }) {
+  const pages = showOccasions ? [{ name: "Occasions", href: "/occasions" }, ...PAGES] : PAGES;
   return (
     <Dialog>
       <DialogTrigger className="pg-btn pg-btn-line w-12 shrink-0 px-0 md:hidden" aria-label="Open menu">
@@ -34,7 +35,7 @@ export function MobileMenu({ categories }: { categories: ProductCategory[] }) {
         </DialogTitle>
         <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="flex flex-col">
-            {PAGES.map((page) => (
+            {pages.map((page) => (
               <li key={page.href}>
                 <DialogClose asChild>
                   <Link

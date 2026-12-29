@@ -56,6 +56,49 @@ export function buildQuickInquiryUrl(product: Pick<Product, "name" | "code">): s
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
 }
 
+/** Inquiry from an occasion page, e.g. Eid Gifts. */
+export function buildOccasionWhatsAppUrl(occasionName: string): string {
+  const text = encodeURIComponent(
+    `Hello Pro Gift! I'm looking for ${occasionName}. Could you help me with options and pricing?`,
+  );
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+}
+
+/** Inquiry for one occasion package, with its code prefilled. */
+export function buildPackageWhatsAppUrl(
+  pack: { name: string; code: string; audience: "personal" | "corporate" },
+  occasionName: string,
+): string {
+  const lines = [
+    "Hello Pro Gift! I'm interested in this package:",
+    "",
+    `Package: ${pack.name}`,
+    `Code: ${pack.code}`,
+    `Occasion: ${occasionName}`,
+    `Order type: ${pack.audience === "corporate" ? "Corporate" : "Personal"}`,
+  ];
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+/** Inquiry for one product from an occasion page. */
+export function buildOccasionProductWhatsAppUrl(
+  product: Pick<Product, "name" | "code">,
+  occasionName: string,
+  audience: "personal" | "corporate",
+): string {
+  const lines = [
+    "Hello Pro Gift! I'm interested in this product:",
+    "",
+    `Product: ${product.name}`,
+    `Code: ${product.code}`,
+    `Occasion: ${occasionName}`,
+    `Order type: ${audience === "corporate" ? "Corporate" : "Personal"}`,
+    "",
+    audience === "corporate" ? "Please share the bulk price." : "Please share the 1-piece price.",
+  ];
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
 export interface GiftBoxOrder {
   boxName: string;
   boxPrice: number;

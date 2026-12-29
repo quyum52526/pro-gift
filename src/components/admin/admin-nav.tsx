@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 const SECTIONS = [
   { label: "Products", href: "/admin/products" },
+  { label: "Occasions", href: "/admin/occasions" },
   { label: "Vendors", href: "/admin/vendors" },
   { label: "Pro Product Search", href: "/admin/vendors/search" },
 ];

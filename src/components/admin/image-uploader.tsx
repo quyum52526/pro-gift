@@ -27,6 +27,8 @@ interface ImageUploaderProps {
   uploadAction?: (formData: FormData) => Promise<UploadResult>;
   /** Deletes a file removed before saving; null when the uploader may not delete. */
   discardAction?: ((path: string) => Promise<void>) | null;
+  /** Most images allowed. Defaults to the product limit. */
+  maxImages?: number;
 }
 
 let nextKey = 0;
@@ -38,6 +40,7 @@ export function ImageUploader({
   invalid,
   uploadAction = uploadProductImage,
   discardAction = discardUploadedImage,
+  maxImages = MAX_IMAGES,
 }: ImageUploaderProps) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [items, setItems] = React.useState<Item[]>(() =>
@@ -53,7 +56,7 @@ export function ImageUploader({
 
   const addFiles = async (files: FileList | null) => {
     if (!files?.length) return;
-    const room = MAX_IMAGES - items.length;
+    const room = maxImages - items.length;
     const queued = Array.from(files)
       .slice(0, Math.max(room, 0))
       .map((file) => {
@@ -125,7 +128,7 @@ export function ImageUploader({
       <input
         ref={inputRef}
         type="file"
-        multiple
+        multiple={maxImages > 1}
         accept={ACCEPTED_IMAGE_TYPES.join(",")}
         className="sr-only"
         tabIndex={-1}
@@ -221,7 +224,7 @@ export function ImageUploader({
         </ul>
       )}
 
-      {items.length < MAX_IMAGES && (
+      {items.length < maxImages && (
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
@@ -244,7 +247,7 @@ export function ImageUploader({
           <ImagePlus className="h-6 w-6 text-teal" aria-hidden />
           <span className="text-sm font-medium text-ink">Click or drop images to upload</span>
           <span className="text-xs text-muted-foreground">
-            JPG, PNG, WebP or AVIF · max 4 MB each · up to {MAX_IMAGES} · click an image to make it the cover
+            JPG, PNG, WebP or AVIF · max 4 MB each · up to {maxImages} · click an image to make it the cover
           </span>
         </button>
       )}

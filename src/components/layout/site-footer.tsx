@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 
 import { SocialLinks } from "@/components/ui/social-links";
+import { hasOccasions } from "@/data/occasions";
 import { getCategories } from "@/data/products";
 import { categoryHref } from "@/lib/catalog/category-filter";
 import { SITE_ADDRESS, SITE_CONTACT, SITE_HOURS } from "@/lib/site";
@@ -20,7 +21,11 @@ async function copyrightYear(): Promise<number> {
 
 export async function SiteFooter() {
   // Same fallback as the header: an outage only drops the category links.
-  const [categories, year] = await Promise.all([getCategories().catch(() => []), copyrightYear()]);
+  const [categories, year, showOccasions] = await Promise.all([
+    getCategories().catch(() => []),
+    copyrightYear(),
+    hasOccasions(),
+  ]);
   const whatsappUrl = buildGeneralWhatsAppUrl();
 
   const contacts = [
@@ -91,6 +96,11 @@ export async function SiteFooter() {
             <Link href="/corporate-gifts-chittagong" className="pg-flink self-start font-semibold">
               Corporate gifts in Chittagong
             </Link>
+            {showOccasions && (
+              <Link href="/occasions" className="pg-flink self-start font-semibold">
+                Occasions
+              </Link>
+            )}
             <SocialLinks tone="dark" className="-ml-0.5 mt-1" />
           </div>
 

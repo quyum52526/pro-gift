@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { hasOccasions } from "@/data/occasions";
 import { getCategories } from "@/data/products";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
 import { CategoryTabs, CategoryTabsFallback } from "./category-tabs";
@@ -11,10 +12,14 @@ import { MobileMenu } from "./mobile-menu";
 // Layout from the Claude Design canvas "Pro Gift — 3D Header, Hero & Footer".
 export async function SiteHeader() {
   // The header is on every page, admin included, so a catalogue outage only drops the category tabs.
-  const categories = await getCategories().catch((error: unknown) => {
-    console.error("[SiteHeader] Could not load categories:", error);
-    return [];
-  });
+  const [categories, showOccasions] = await Promise.all([
+    getCategories().catch((error: unknown) => {
+      console.error("[SiteHeader] Could not load categories:", error);
+      return [];
+    }),
+    // Linked only while at least one occasion is published; /occasions is a 404 otherwise.
+    hasOccasions(),
+  ]);
 
   return (
     // Sticky with a teal-tinted frosted ground, so it reads apart from the white hero and keeps
@@ -40,6 +45,14 @@ export async function SiteHeader() {
             />
           </Link>
           <div className="flex shrink-0 items-center gap-3">
+            {showOccasions && (
+              <Link
+                href="/occasions"
+                className="hidden px-2 text-xs leading-4 font-semibold tracking-[0.08em] text-ink uppercase transition-colors hover:text-teal lg:inline-flex"
+              >
+                Occasions
+              </Link>
+            )}
             {/* Phones reach /blog and /contact from the footer. */}
             <Link
               href="/blog"
@@ -73,7 +86,7 @@ export async function SiteHeader() {
             >
               Talk to us
             </a>
-            <MobileMenu categories={categories} />
+            <MobileMenu categories={categories} showOccasions={showOccasions} />
           </div>
         </div>
         {categories.length > 0 && (
