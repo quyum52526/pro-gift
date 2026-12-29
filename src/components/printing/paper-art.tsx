@@ -1,6 +1,6 @@
 import { CALENDAR_YEAR } from "@/lib/printing/catalog";
-import { Caps, Contacts, contactRows, Fit, FONT_FAMILY, Mark, mix, type Art } from "./art-kit";
-import { cardScheme, type CardScheme, Contours, DecoFrame, Diamond, Ghost, GOLD_ON_LIGHT, Rays, StarLattice } from "./patterns";
+import { Caps, Contacts, contactRows, Fit, FONT_FAMILY, Mark, mix, roundSpace, type Art } from "./art-kit";
+import { cardScheme, type CardScheme, Contours, DecoFrame, Diamond, GOLD_ON_LIGHT, Rays, StarLattice } from "./patterns";
 
 /**
  * Artwork for every item except visiting cards. Each design name carries the same colours and
@@ -14,7 +14,6 @@ interface PaperArtProps {
 const ONE_COLOUR = "#2b2b2b";
 const NOTE = "#5a544c";
 
-const companyOf = (art: Art) => art.details.company.trim() || "Your company";
 const contactLine = (art: Art, fields: ("phone" | "email" | "website" | "address")[]) =>
   fields.map((field) => art.details[field].trim()).filter(Boolean).join("   ·   ");
 
@@ -39,7 +38,6 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
   const scheme = schemeFor(template, art, colour);
   const gold = colour ? GOLD_ON_LIGHT : ONE_COLOUR;
   const grey = colour ? undefined : { filter: "grayscale(1)" };
-  const company = companyOf(art);
   const tagline = art.details.tagline.trim();
   const heirloom = template === "heirloom";
   const left = heirloom ? 70 : 34;
@@ -50,16 +48,15 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
     <>
       {art.has("watermark") && (
         <g opacity={0.08} style={grey}>
-          <Mark art={art} id="w" x={middle - 78} y={178} size={156} fill={scheme.paper} ink="#ffffff" outline />
+          <Mark art={art} id="w" x={middle - 95} y={166} width={190} height={180} align="middle" dark={false} fill={scheme.paper} />
         </g>
       )}
       <g style={grey}>
         {template === "noir" && (
           <>
             <DecoFrame stroke={gold} width={width} height={height} inset={13} />
-            <Mark art={art} id="l" x={middle - 19} y={29} size={38} fill={gold} ink="#ffffff" outline />
-            <Fit font="serif" weight={600} track={0.05} x={middle} y={89} size={19} max={250} textAnchor="middle" fill="#1f1c19">{company}</Fit>
-            <Caps x={middle} y={100} size={5.6} max={230} textAnchor="middle" fill={gold}>{tagline}</Caps>
+            <Mark art={art} id="l" x={middle - 100} y={24} width={200} height={tagline ? 68 : 76} align="middle" dark={false} fill={gold} />
+            <Caps x={middle} y={103} size={5.6} max={230} textAnchor="middle" fill={gold}>{tagline}</Caps>
             <path d={`M${left + 10} 113H${middle - 9}M${middle + 9} 113H${right - 10}`} stroke={gold} strokeWidth={0.7} />
             <Diamond x={middle} y={113} fill={gold} />
           </>
@@ -71,10 +68,9 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
               <StarLattice art={art} scheme={warmed(scheme, 0.46)} glossy={false} x={4} y={12} width={38} height={height} size={30} />
             </svg>
             <path d={`M38 0V${height}M41 0V${height}`} stroke={gold} strokeWidth={0.9} />
-            <Mark art={art} id="l" x={left} y={32} size={38} fill={colour ? scheme.paper : ONE_COLOUR} ink="#ffffff" outline />
-            <Fit font="serif" weight={600} x={left + 50} y={53} size={21} max={right - left - 50} fill={scheme.paper}>{company}</Fit>
-            <Caps x={left + 50.5} y={65} size={5.6} max={right - left - 50} fill={gold}>{tagline}</Caps>
-            <path d={`M${left} 86H${right}`} stroke={gold} strokeWidth={0.7} />
+            <Mark art={art} id="l" x={left} y={24} width={210} height={tagline ? 64 : 74} dark={false} fill={scheme.paper} />
+            <Caps x={left} y={100} size={5.6} max={right - left} fill={gold}>{tagline}</Caps>
+            <path d={`M${left} 109H${right}`} stroke={gold} strokeWidth={0.7} />
           </>
         )}
         {template === "contour" && (
@@ -84,9 +80,8 @@ export function LetterheadArt({ template, art }: PaperArtProps) {
               <Contours art={art} scheme={scheme} glossy={false} width={width} height={92} />
             </svg>
             <path d={`M0 93.2H${width}`} stroke={gold} strokeWidth={1.6} />
-            <Mark art={art} id="l" x={34} y={26} size={40} fill={scheme.metal} ink={scheme.paper} plate outline />
-            <Fit font="serif" weight={600} x={86} y={49} size={21} max={right - 86} fill={scheme.ink}>{company}</Fit>
-            <Caps x={86.5} y={61} size={5.8} max={right - 86} fill={scheme.metal}>{tagline}</Caps>
+            <Mark art={art} id="l" x={34} y={12} width={220} height={tagline ? 58 : 68} dark fill={scheme.metal} />
+            <Caps x={34} y={83} size={5.8} max={right - 34} fill={scheme.metal}>{tagline}</Caps>
             <path d={`M0 ${height - 7}H${width}V${height}H0Z`} fill={scheme.paper} />
           </>
         )}
@@ -122,9 +117,8 @@ export function FolderFront({ template, art }: PaperArtProps) {
   const metal = art.has("foil") ? art.foil : scheme.metal;
   const raised = art.has("emboss") ? { filter: art.raise } : {};
   const pattern = { art, glossy: art.has("uv") };
-  const company = companyOf(art);
   const tagline = art.details.tagline.trim();
-  const mark = { art, fill: scheme.metal, ink: scheme.paper, foiled: art.has("foil"), plate: true, outline: true };
+  const mark = { art, id: "o", fill: scheme.metal, dark: true, foiled: art.has("foil") };
   const line = contactLine(art, ["phone", "website"]);
   const rows = contactRows(art.details);
   const contacts = { rows, font: "fine" as const, fill: scheme.soft, iconFill: scheme.metal, size: 9.4, gap: 15 };
@@ -136,11 +130,10 @@ export function FolderFront({ template, art }: PaperArtProps) {
           <StarLattice {...pattern} scheme={warmed(scheme)} x={14} y={16} width={104} height={height} size={42} />
         </svg>
         <path d={`M104 0V${height}M108.5 0V${height}`} stroke={metal} strokeWidth={1.1} />
-        <circle cx={104} cy={150} r={47} fill={scheme.paper} stroke={metal} strokeWidth={1.2} />
-        <g {...raised}><Mark {...mark} id="o" x={74} y={120} size={60} /></g>
-        <g {...raised}><Fit font="serif" weight={600} x={132} y={258} size={28} max={184} fill={metal}>{company}</Fit></g>
+        <circle cx={112} cy={150} r={80} fill={scheme.paper} stroke={metal} strokeWidth={1.2} />
+        <g {...raised}><Mark {...mark} {...roundSpace(art, 112, 150, 80)} /></g>
         <Caps x={133} y={275} size={7} max={184} fill={scheme.soft}>{tagline}</Caps>
-        <path d="M133 290H163" stroke={metal} strokeWidth={1.4} />
+        {tagline && <path d="M133 290H163" stroke={metal} strokeWidth={1.4} />}
         <Contacts {...contacts} x={133} bottom={444} width={186} />
       </>
     );
@@ -151,8 +144,7 @@ export function FolderFront({ template, art }: PaperArtProps) {
         <Rays {...pattern} scheme={warmed(scheme)} x={width} y={0} from={90} to={180} count={22} reach={640} radii={[74, 88, 142]} />
         <path d={`M${width} 0V62A62 62 0 0 1 ${width - 62} 0Z`} fill={metal} />
         <g {...raised}>
-          <Mark {...mark} id="o" x={32} y={238} size={62} />
-          <Fit font="serif" weight={600} x={31} y={340} size={31} max={274} fill={metal}>{company}</Fit>
+          <Mark {...mark} x={33} y={206} width={262} height={130} />
         </g>
         <Caps x={33} y={358} size={7.4} max={260} fill={scheme.soft}>{tagline}</Caps>
         <path d={`M33 376H${width - 33}`} stroke={metal} strokeWidth={0.8} />
@@ -165,8 +157,7 @@ export function FolderFront({ template, art }: PaperArtProps) {
       <Rays {...pattern} scheme={scheme} x={width / 2} y={height + 10} from={180} to={360} count={40} reach={620} radii={[62, 76, 128]} />
       <DecoFrame stroke={metal} width={width} height={height} inset={18} />
       <g {...raised}>
-        <Mark {...mark} id="o" x={width / 2 - 41} y={122} size={82} />
-        <Fit font="serif" weight={600} track={0.03} x={width / 2} y={250} size={28} max={256} textAnchor="middle" fill={metal}>{company}</Fit>
+        <Mark {...mark} x={width / 2 - 120} y={92} width={240} height={156} align="middle" />
       </g>
       <path d={`M${width / 2 - 62} 266H${width / 2 - 9}M${width / 2 + 9} 266H${width / 2 + 62}`} stroke={metal} strokeWidth={0.8} />
       <Diamond x={width / 2} y={266} fill={metal} />
@@ -186,8 +177,8 @@ export function FolderBack({ template, art }: PaperArtProps) {
       {template === "heirloom" && <StarLattice {...pattern} scheme={warmed(scheme, 0.3)} x={14} y={16} width={width} height={height} size={42} />}
       {template === "emerald" && <Rays {...pattern} scheme={warmed(scheme, 0.3)} x={0} y={0} from={0} to={90} count={22} reach={640} radii={[74, 88, 142]} />}
       {template === "noir" && <Rays {...pattern} scheme={scheme} x={width / 2} y={height + 10} from={180} to={360} count={40} reach={620} radii={[62, 76, 128]} />}
-      <circle cx={width / 2} cy={height / 2} r={50} fill={scheme.paper} stroke={metal} strokeWidth={1} />
-      <Mark art={art} id="ob" x={width / 2 - 30} y={height / 2 - 30} size={60} fill={scheme.metal} ink={scheme.paper} foiled={art.has("foil")} plate outline />
+      <circle cx={width / 2} cy={height / 2} r={72} fill={scheme.paper} stroke={metal} strokeWidth={1} />
+      <Mark art={art} id="ob" {...roundSpace(art, width / 2, height / 2, 72)} dark fill={scheme.metal} foiled={art.has("foil")} />
     </>
   );
 }
@@ -202,7 +193,6 @@ export function EnvelopeFront({ template, art }: PaperArtProps) {
   const foiled = art.has("foil");
   const scheme = schemeFor(template, art, colour);
   const gold = colour ? GOLD_ON_LIGHT : ONE_COLOUR;
-  const metal = foiled ? art.foilDeep : gold;
   const grey = colour || foiled ? undefined : { filter: "grayscale(1)" };
   const left = template === "heirloom" ? 78 : 36;
   return (
@@ -227,10 +217,9 @@ export function EnvelopeFront({ template, art }: PaperArtProps) {
         </>
       )}
       <g style={grey}>
-        <Mark art={art} id="e" x={left} y={32} size={50} fill={gold} ink="#ffffff" foiled={foiled} foil={art.foilDeep} outline />
-        <Fit font="serif" weight={600} x={left + 64} y={58} size={25} max={330} fill={foiled ? metal : colour ? scheme.paper : ONE_COLOUR}>{companyOf(art)}</Fit>
+        <Mark art={art} id="e" x={left} y={28} width={290} height={88} dark={false} fill={gold} foiled={foiled} foil={art.foilDeep} />
       </g>
-      <Caps x={left + 65} y={73} size={7} max={330} fill={gold}>{art.details.tagline.trim()}</Caps>
+      <Caps x={left} y={131} size={7} max={330} fill={gold}>{art.details.tagline.trim()}</Caps>
       {!art.has("window") && (
         <g>
           <text x={300} y={150} fontSize={15} fontFamily={FONT_FAMILY.serif} fontWeight={600} fill={NOTE}>To</text>
@@ -267,8 +256,8 @@ export function EnvelopeBack({ template, art }: PaperArtProps) {
           {template === "noir" && <Rays {...pattern} x={middle} y={-8} from={0} to={180} count={36} reach={420} radii={[70, 84, 118]} />}
           {template === "heirloom" && <StarLattice {...pattern} x={12} y={14} width={width} height={124} size={38} />}
           {template === "contour" && <Contours {...pattern} scheme={scheme} width={width} height={124} />}
-          <circle cx={middle} cy={62} r={37} fill={scheme.paper} stroke={metal} strokeWidth={1.1} />
-          <Mark art={art} id="eb" x={middle - 24} y={38} size={48} fill={scheme.metal} ink={scheme.paper} foiled={art.has("foil")} plate outline />
+          <circle cx={middle} cy={60} r={50} fill={scheme.paper} stroke={metal} strokeWidth={1.1} />
+          <Mark art={art} id="eb" {...roundSpace(art, middle, 60, 50)} dark fill={scheme.metal} foiled={art.has("foil")} />
         </g>
       )}
       <path d={flap} fill="none" stroke={printed ? metal : "#000000"} strokeOpacity={printed ? 1 : 0.18} strokeWidth={printed ? 1.6 : 0.8} />
@@ -315,36 +304,32 @@ function Month({ month, x, y, width, height, accent, title }: { month: number; x
   );
 }
 
-/** The decorative half: pattern, a large month numeral and the logo. */
-function CalendarPanel({ template, art, width, height, single }: PaperArtProps & { width: number; height: number; single: boolean }) {
+/** The decorative half: pattern and a large logo, in view all year. */
+function CalendarPanel({ template, art, width, height }: PaperArtProps & { width: number; height: number }) {
   const scheme = schemeFor(template, art);
-  const metal = art.has("foil") ? art.foil : scheme.metal;
+  const foiled = art.has("foil");
+  const metal = foiled ? art.foil : scheme.metal;
   const pattern = { art, scheme: warmed(scheme), glossy: false };
   const tall = height > width;
   const middle = width / 2;
-  const numeral = Math.min(width, height) * (single ? 0.62 : tall ? 0.33 : 0.46);
-  const centre = height * (tall ? 0.5 : 0.52);
+  const [spaceWidth, spaceHeight] = tall ? [width * 0.76, height * 0.36] : [width * 0.6, height * 0.56];
+  const top = height * (tall ? 0.47 : 0.5) - spaceHeight / 2 - (template === "emerald" && !tall ? 14 : 0);
   return (
     <svg width={width} height={height}>
       <rect width={width} height={height} fill={scheme.paper} />
       {template === "emerald" && (
         <>
           <Rays {...pattern} x={middle} y={height + 6} from={180} to={360} count={34} reach={560} radii={[46, 58, 100]} />
-          <path d={`M${middle - 38} ${height}a38 38 0 0 1 76 0Z`} fill={metal} />
+          <path d={`M${middle - 30} ${height}a30 30 0 0 1 60 0Z`} fill={metal} />
         </>
       )}
       {template === "heirloom" && (
         <>
           <StarLattice {...pattern} x={10} y={16} width={width} height={height} size={40} />
-          <path d={`M${width * 0.14} ${centre - numeral * 0.72}H${width * 0.86}V${centre + numeral * 0.62}H${width * 0.14}Z`} fill={scheme.paper} stroke={metal} strokeWidth={1.1} />
+          <path d={`M${middle - spaceWidth / 2 - 13} ${top - 16}H${middle + spaceWidth / 2 + 13}V${top + spaceHeight + 16}H${middle - spaceWidth / 2 - 13}Z`} fill={scheme.paper} stroke={metal} strokeWidth={1.1} />
         </>
       )}
-      <text x={middle} y={centre + numeral * 0.24} textAnchor="middle" fontSize={numeral} fontWeight={600} fontFamily={FONT_FAMILY.serif} fill={metal}>
-        {single ? "01" : "01·02"}
-      </text>
-      <Caps x={middle} y={centre + numeral * 0.24 + 20} size={8.6} track={0.32} max={width * 0.66} textAnchor="middle" fill={scheme.soft}>
-        {single ? "January" : "Jan – Feb"}
-      </Caps>
+      <Mark art={art} id="c" x={middle - spaceWidth / 2} y={top} width={spaceWidth} height={spaceHeight} align="middle" dark fill={scheme.metal} foiled={foiled} />
     </svg>
   );
 }
@@ -358,15 +343,11 @@ export function CalendarArt({ template, art, wall }: PaperArtProps & { wall: boo
   const ivory = template === "ivory";
   const lineText = contactLine(art, ["phone", "website"]) || art.details.tagline.trim();
   const month = { accent: gold, title: scheme.paper };
-  const brandRow = (x: number, y: number, width: number) => (
+  const brandRow = (x: number, y: number, width: number, height: number) => (
     <>
-      <Mark art={art} id="c" x={x} y={y} size={38} fill={gold} ink="#ffffff" foiled={foiled} foil={art.foilDeep} outline />
-      <Fit font="serif" weight={600} x={x + 49} y={y + 17} size={20} max={width - 49} fill={foiled ? art.foilDeep : scheme.paper}>{companyOf(art)}</Fit>
-      <Fit font="fine" track={0.04} x={x + 49.5} y={y + 32.5} size={8.8} max={width - 49} fill={NOTE}>{lineText}</Fit>
+      <Mark art={art} id="c" x={x} y={y} width={width * 0.54} height={height} dark={false} fill={gold} foiled={foiled} foil={art.foilDeep} />
+      <Fit font="fine" track={0.04} x={x + width} y={y + height / 2 + 3} size={9.4} max={width * 0.43} textAnchor="end" fill={NOTE}>{lineText}</Fit>
     </>
-  );
-  const ghost = (x: number, y: number, size: number) => (
-    <Ghost art={art} scheme={{ ...scheme, tone: "#f3ecdf", dark: false }} glossy={false} x={x} y={y} size={size} />
   );
 
   if (wall) {
@@ -374,21 +355,20 @@ export function CalendarArt({ template, art, wall }: PaperArtProps & { wall: boo
       <>
         {ivory ? (
           <>
-            {ghost(172, 380, 420)}
-            {brandRow(26, 32, 296)}
-            <path d="M26 84H319" stroke={gold} strokeWidth={0.9} />
+            {brandRow(26, 26, 293, 72)}
+            <path d="M26 106H319" stroke={gold} strokeWidth={0.9} />
           </>
         ) : (
-          <CalendarPanel template={template} art={art} width={345} height={206} single={single} />
+          <CalendarPanel template={template} art={art} width={345} height={206} />
         )}
         {!ivory && <path d="M0 207H345" stroke={gold} strokeWidth={2} />}
         {ivory && !single ? (
           <>
-            <Month {...month} month={0} x={22} y={112} width={301} height={164} />
-            <Month {...month} month={1} x={22} y={302} width={301} height={164} />
+            <Month {...month} month={0} x={22} y={128} width={301} height={156} />
+            <Month {...month} month={1} x={22} y={308} width={301} height={156} />
           </>
         ) : single ? (
-          <Month {...month} month={0} x={20} y={ivory ? 122 : 238} width={305} height={ivory ? 330 : 176} />
+          <Month {...month} month={0} x={20} y={ivory ? 136 : 238} width={305} height={ivory ? 316 : 176} />
         ) : (
           <>
             <Month {...month} month={0} x={13} y={240} width={154} height={160} />
@@ -397,8 +377,8 @@ export function CalendarArt({ template, art, wall }: PaperArtProps & { wall: boo
         )}
         {!ivory && (
           <>
-            <path d="M22 432H323" stroke={gold} strokeWidth={0.8} />
-            {brandRow(22, 443, 300)}
+            <path d="M22 442H323" stroke={gold} strokeWidth={0.8} />
+            <Fit font="fine" track={0.05} x={172} y={464} size={10} max={290} textAnchor="middle" fill={NOTE}>{lineText}</Fit>
           </>
         )}
       </>
@@ -409,18 +389,18 @@ export function CalendarArt({ template, art, wall }: PaperArtProps & { wall: boo
   const room = 560 - panel;
   return (
     <>
-      {ivory ? ghost(280, 350, 440) : (
+      {!ivory && (
         <>
-          <CalendarPanel template={template} art={art} width={panel} height={408} single={single} />
+          <CalendarPanel template={template} art={art} width={panel} height={408} />
           <path d={`M${panel + 1} 0V408`} stroke={gold} strokeWidth={2} />
         </>
       )}
       {single ? (
-        <Month {...month} month={0} x={panel + 24} y={62} width={room - 48} height={256} />
+        <Month {...month} month={0} x={panel + 24} y={60} width={room - 48} height={ivory ? 226 : 268} />
       ) : ivory ? (
         <>
-          <Month {...month} month={0} x={22} y={64} width={246} height={226} />
-          <Month {...month} month={1} x={292} y={64} width={246} height={226} />
+          <Month {...month} month={0} x={22} y={60} width={246} height={218} />
+          <Month {...month} month={1} x={292} y={60} width={246} height={218} />
         </>
       ) : (
         <>
@@ -428,8 +408,10 @@ export function CalendarArt({ template, art, wall }: PaperArtProps & { wall: boo
           <Month {...month} month={1} x={panel + 40} y={204} width={room - 80} height={124} />
         </>
       )}
-      <path d={`M${panel + 28} 344H532`} stroke={gold} strokeWidth={0.8} />
-      {brandRow(panel + 28, 355, room - 60)}
+      <path d={`M${panel + 28} ${ivory ? 306 : 352}H532`} stroke={gold} strokeWidth={0.8} />
+      {ivory ? brandRow(28, 317, 504, 76) : (
+        <Fit font="fine" track={0.05} x={panel + room / 2} y={379} size={10.5} max={room - 56} textAnchor="middle" fill={NOTE}>{lineText}</Fit>
+      )}
     </>
   );
 }
@@ -446,7 +428,7 @@ export function IdCardArt({ template, art }: PaperArtProps) {
   const gold = noir ? metal : GOLD_ON_LIGHT;
   const ink = noir ? scheme.ink : "#1f1c19";
   const middle = heirloom ? 165 : 143;
-  const photoY = heirloom ? 124 : 120;
+  const photoY = 150;
   const name = art.details.name.trim() || "Employee name";
   const rowX = middle - 78;
   return (
@@ -470,16 +452,15 @@ export function IdCardArt({ template, art }: PaperArtProps) {
       )}
       {template === "contour" && (
         <>
-          <svg width={286} height={186}>
-            <rect width={286} height={186} fill={scheme.paper} />
-            <Contours art={art} scheme={scheme} glossy={false} width={286} height={186} />
+          <svg width={286} height={212}>
+            <rect width={286} height={212} fill={scheme.paper} />
+            <Contours art={art} scheme={scheme} glossy={false} width={286} height={212} />
           </svg>
-          <path d="M0 187H286" stroke={gold} strokeWidth={2} />
+          <path d="M0 213H286" stroke={gold} strokeWidth={2} />
           <path d="M0 448H286V456H0Z" fill={scheme.paper} />
         </>
       )}
-      <Mark art={art} id="i" x={heirloom ? 66 : 32} y={60} size={36} fill={heirloom ? gold : metal} ink={heirloom ? "#ffffff" : scheme.paper} plate={!heirloom} outline />
-      <Fit font="serif" weight={600} x={heirloom ? 111 : 78} y={83} size={19} max={heirloom ? 158 : 178} fill={heirloom ? scheme.paper : noir ? metal : scheme.ink}>{companyOf(art)}</Fit>
+      <Mark art={art} id="i" x={heirloom ? 62 : 43} y={noir ? 68 : 54} width={heirloom ? 206 : 200} height={noir ? 72 : 86} align="middle" dark={!heirloom} fill={heirloom ? gold : metal} />
       <g transform={`translate(${middle} ${photoY})`}>
         <circle cy={62} r={64} fill={noir ? scheme.paper : "#ffffff"} />
         <clipPath id={`${art.uid}-photo`}><circle cy={62} r={56} /></clipPath>
@@ -491,7 +472,7 @@ export function IdCardArt({ template, art }: PaperArtProps) {
         <circle cy={62} r={57} fill="none" stroke={gold} strokeWidth={1.4} />
         <circle cy={62} r={61.5} fill="none" stroke={gold} strokeWidth={0.6} />
       </g>
-      <Fit font="serif" weight={600} x={middle} y={photoY + 160} size={26} max={heirloom ? 206 : 230} textAnchor="middle" fill={ink}>{name}</Fit>
+      <Fit least={0.34} font="serif" weight={600} x={middle} y={photoY + 160} size={26} max={heirloom ? 206 : 230} textAnchor="middle" fill={ink}>{name}</Fit>
       <Caps x={middle} y={photoY + 177} size={8.4} max={210} textAnchor="middle" fill={gold}>{art.details.title.trim() || "Designation"}</Caps>
       <path d={`M${middle - 26} ${photoY + 190}H${middle + 26}`} stroke={gold} strokeWidth={0.8} />
       {[["ID NO", "0001"], ["BLOOD GROUP", "—"]].map(([label, value], index) => (

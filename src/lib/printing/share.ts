@@ -123,7 +123,7 @@ export function buildPrintWhatsAppUrl(design: SharedPrintDesign, origin: string)
   const lines = [
     `Hello Pro Gift! I'd like to print ${getPrintSection(design.section).product}.`,
     "",
-    `Company: ${design.details.company}`,
+    ...(design.details.company ? [`Company: ${design.details.company}`] : []),
     ...(design.details.name ? [`Name: ${design.details.name}`] : []),
     ...describePrintDesign(design).map(([label, value]) => `${label}: ${value}`),
     design.logoName ? "Logo: I'll send the file here." : "Logo: not added yet.",

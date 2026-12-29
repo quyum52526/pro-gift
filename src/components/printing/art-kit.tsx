@@ -2,14 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import { Globe, Mail, MapPin, Phone } from "lucide-react";
 
 import { SocialIcon } from "@/components/ui/social-icons";
+import type { PrintLogo } from "@/lib/printing/logo";
 import type { PrintDetails } from "@/lib/printing/share";
-
-export interface PrintLogo {
-  url: string;
-  fileName: string;
-  /** Has a see-through background, so foil can follow its shape. */
-  transparent: boolean;
-}
 
 /** Everything an artwork needs. `foil` and `gloss` are fills that live in the mockup's <defs>. */
 export interface Art {
@@ -61,6 +55,8 @@ interface FitProps extends Omit<React.SVGProps<SVGTextElement>, "children"> {
   max: number;
   weight?: number;
   font?: PrintFont;
+  /** How far the text may shrink before it is cut; people's names go further. */
+  least?: number;
   /** Letter spacing, in em. */
   track?: number;
 }
@@ -89,9 +85,9 @@ function textWidth(text: string, weight: number, font: PrintFont, track: number)
 }
 
 /** One line of text that never runs off the paper. */
-export function Fit({ children, size, max, weight = 400, font = "sans", track = 0, ...props }: FitProps) {
+export function Fit({ children, size, max, weight = 400, font = "sans", track = 0, least = 0.52, ...props }: FitProps) {
   const width = (value: string) => textWidth(value, weight, font, track);
-  const fontSize = Math.max(Math.min(size, max / Math.max(width(children), 0.1)), size * 0.52);
+  const fontSize = Math.max(Math.min(size, max / Math.max(width(children), 0.1)), size * least);
   let text = children;
   while (text.length > 1 && width(text) * fontSize > max + 0.5) text = text.slice(0, -1);
   return (
@@ -115,68 +111,109 @@ export function Caps({ children, track = 0.2, ...props }: FitProps) {
 interface MarkProps {
   art: Art;
   id: string;
+  /** The space the logo may fill. It keeps its shape and fills as much as it can. */
   x: number;
   y: number;
-  size: number;
-  /** Badge colour, or the foil fill. */
+  width: number;
+  height: number;
+  align?: "start" | "middle";
+  /** The surface is dark. */
+  dark: boolean;
+  /** Colour of the stand-in logo. */
   fill: string;
-  /** Initial colour inside the badge. */
-  ink: string;
+  /** The stand-in for a round space: initial only, no name. */
+  initialOnly?: boolean;
   foiled?: boolean;
   foil?: string;
-  /** Puts a white plate behind uploaded logos that have a solid background. */
-  plate?: boolean;
-  /** A thin double ring instead of a solid badge. */
-  outline?: boolean;
+  /** Spot UV over the logo. */
+  glossy?: boolean;
 }
 
-/** The uploaded logo, or a badge with the company initial until there is one. */
-export function Mark({ art, id, x, y, size, fill, ink, foiled = false, foil = art.foil, plate = false, outline = false }: MarkProps) {
-  if (!art.logo) {
-    const radius = size / 2;
-    const paint = foiled ? foil : fill;
-    return (
-      <g>
-        {outline ? (
-          <>
-            <circle cx={x + radius} cy={y + radius} r={radius - 0.6} fill="none" stroke={paint} strokeWidth={1.1} />
-            <circle cx={x + radius} cy={y + radius} r={radius - 3.2} fill="none" stroke={paint} strokeWidth={0.45} />
-          </>
-        ) : (
-          <circle cx={x + radius} cy={y + radius} r={radius} fill={paint} />
-        )}
-        <text
-          x={x + radius}
-          y={y + radius + size * 0.19}
-          textAnchor="middle"
-          fontSize={size * 0.6}
-          fontWeight={600}
-          fontFamily={FONT_FAMILY.serif}
-          fill={outline ? paint : ink}
-        >
-          {(art.details.company.trim()[0] ?? "L").toUpperCase()}
-        </text>
-      </g>
-    );
-  }
-  const image = { href: art.logo.url, x, y, width: size, height: size };
-  if (foiled && art.logo.transparent) {
-    const maskId = `${art.uid}-${id}`;
+/** The uploaded logo or, until there is one, a stand-in made from the company name. */
+export function Mark({ art, id, x, y, width, height, align = "start", dark, fill, initialOnly = false, foiled = false, foil = art.foil, glossy = false }: MarkProps) {
+  const { logo } = art;
+  if (!logo) {
+    const standIn = { art, x, y, width, height, align, initialOnly };
     return (
       <>
-        <mask id={maskId} style={{ maskType: "alpha" }}>
-          <image {...image} />
-        </mask>
-        <rect x={x} y={y} width={size} height={size} fill={foil} mask={`url(#${maskId})`} />
+        <StandIn {...standIn} paint={foiled ? foil : fill} />
+        {glossy && <g opacity={0.6}><StandIn {...standIn} paint={art.gloss} /></g>}
       </>
     );
   }
+
+  const drawn = Math.min(width, height * logo.ratio);
+  const box = {
+    x: align === "middle" ? x + (width - drawn) / 2 : x,
+    y: y + (height - drawn / logo.ratio) / 2,
+    width: drawn,
+    height: drawn / logo.ratio,
+  };
+  const maskId = `${art.uid}-${id}`;
+  const stamp = (paint: string) => <rect {...box} fill={paint} mask={`url(#${maskId})`} />;
+  const mask = (
+    <mask id={maskId} style={{ maskType: "alpha" }}>
+      <image href={logo.url} {...box} />
+    </mask>
+  );
+  if (foiled && logo.transparent) {
+    return (
+      <>
+        {mask}
+        {stamp(foil)}
+        {glossy && <g opacity={0.45}>{stamp(art.gloss)}</g>}
+      </>
+    );
+  }
+  // A logo file with a solid background gets a white plate on dark paper.
+  const plated = dark && !logo.transparent;
+  const pad = plated ? Math.min(box.width, box.height) * 0.07 : 0;
   return (
     <g>
-      {plate && !art.logo.transparent && (
-        <rect x={x - 4} y={y - 4} width={size + 8} height={size + 8} rx={6} fill="#ffffff" />
-      )}
-      <image {...image} />
+      {plated && <rect {...box} rx={pad} fill="#ffffff" />}
+      <image
+        href={dark ? logo.onDark : logo.onLight}
+        x={box.x + pad}
+        y={box.y + pad}
+        width={box.width - pad * 2}
+        height={box.height - pad * 2}
+      />
+      {glossy && mask}
+      {glossy && <g opacity={0.45}>{stamp(art.gloss)}</g>}
+    </g>
+  );
+}
+
+/** The largest box of the logo's shape that fits in a circle. */
+export function roundSpace(art: Art, cx: number, cy: number, radius: number) {
+  const ratio = art.logo?.ratio ?? 1;
+  const reach = art.logo ? radius * 0.87 : radius * 1.02;
+  const height = (reach * 2) / Math.hypot(ratio, 1);
+  const width = height * ratio;
+  return { x: cx - width / 2, y: cy - height / 2, width, height, align: "middle" as const, initialOnly: true };
+}
+
+function StandIn({ art, x, y, width, height, align, initialOnly, paint }: { art: Art; x: number; y: number; width: number; height: number; align: "start" | "middle"; initialOnly: boolean; paint: string }) {
+  const company = art.details.company.trim() || "Your logo";
+  const stacked = align === "middle" && !initialOnly;
+  const size = initialOnly ? Math.min(width, height) : stacked ? height * 0.6 : Math.min(height, width * 0.26);
+  const radius = size / 2;
+  const cx = align === "middle" ? x + width / 2 : x + radius;
+  const cy = stacked ? y + radius : y + height / 2;
+  const name = { font: "serif" as const, weight: 600, fill: paint };
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={radius - 0.6} fill="none" stroke={paint} strokeWidth={size * 0.022} />
+      <circle cx={cx} cy={cy} r={radius * 0.88} fill="none" stroke={paint} strokeWidth={size * 0.01} />
+      <text x={cx} y={cy + size * 0.19} textAnchor="middle" fontSize={size * 0.6} fontWeight={600} fontFamily={FONT_FAMILY.serif} fill={paint}>
+        {company[0].toUpperCase()}
+      </text>
+      {!initialOnly &&
+        (stacked ? (
+          <Fit {...name} x={cx} y={y + height * 0.91} size={Math.min(height * 0.27, width * 0.2)} max={width} textAnchor="middle">{company}</Fit>
+        ) : (
+          <Fit {...name} x={x + size * 1.22} y={cy + size * 0.15} size={size * 0.52} max={width - size * 1.22}>{company}</Fit>
+        ))}
     </g>
   );
 }
@@ -199,19 +236,16 @@ function ContactIcon({ icon, x, y, size, fill }: { icon: LucideIcon | "whatsapp"
 }
 
 export interface ContactRow {
-  icons: (LucideIcon | "whatsapp" | "facebook")[];
+  icon: LucideIcon | "whatsapp" | "facebook";
   text: string;
   wide: boolean;
 }
 
-/** Only the details the customer filled in. One number for calls and WhatsApp becomes one row with two icons. */
+/** Only the details the customer filled in. */
 export function contactRows(details: PrintDetails): ContactRow[] {
-  const phone = details.phone.trim();
-  const shared = phone !== "" && phone === details.whatsapp.trim();
   return CONTACTS.flatMap(({ field, icon }) => {
     const text = details[field].trim();
-    if (!text || (field === "whatsapp" && shared)) return [];
-    return [{ icons: field === "phone" && shared ? [Phone, "whatsapp" as const] : [icon], text, wide: field === "address" }];
+    return text ? [{ icon, text, wide: field === "address" }] : [];
   });
 }
 
@@ -230,22 +264,15 @@ interface ContactsProps {
 }
 
 export function Contacts({ rows, x, bottom, width, columns = 1, size = 10.2, gap = 16, fill, iconFill, font = "sans" }: ContactsProps) {
-  const cells: { row: ContactRow; column: number; line: number }[] = [];
-  let line = 0;
-  let column = 0;
-  for (const row of rows) {
-    if (row.wide && column > 0) {
-      line += 1;
-      column = 0;
-    }
-    cells.push({ row, column, line });
-    column = row.wide ? columns : column + 1;
-    if (column >= columns) {
-      line += 1;
-      column = 0;
-    }
-  }
-  const lastLine = cells.at(-1)?.line ?? 0;
+  // Columns fill downwards, so the WhatsApp number always sits right under the phone number.
+  const narrow = rows.filter((row) => columns === 1 || !row.wide);
+  const wide = rows.filter((row) => columns > 1 && row.wide);
+  const perColumn = Math.max(Math.ceil(narrow.length / columns), columns > 1 && narrow.some(({ icon }) => icon === "whatsapp") ? 2 : 0);
+  const cells = [
+    ...narrow.map((row, index) => ({ row, column: Math.floor(index / Math.max(perColumn, 1)), line: index % Math.max(perColumn, 1) })),
+    ...wide.map((row, index) => ({ row, column: 0, line: perColumn + index })),
+  ];
+  const lastLine = Math.max(0, ...cells.map(({ line }) => line));
   const columnWidth = width / columns;
   return (
     <g>
@@ -253,12 +280,10 @@ export function Contacts({ rows, x, bottom, width, columns = 1, size = 10.2, gap
         const left = x + at * columnWidth;
         const y = bottom - (lastLine - lineAt) * gap;
         const icon = size * 1.05;
-        const textX = left + row.icons.length * (icon + 3) + 2;
+        const textX = left + icon + 5;
         return (
           <g key={row.text + at + lineAt}>
-            {row.icons.map((name, index) => (
-              <ContactIcon key={index} icon={name} x={left + index * (icon + 3)} y={y - icon * 0.86} size={icon} fill={iconFill} />
-            ))}
+            <ContactIcon icon={row.icon} x={left} y={y - icon * 0.86} size={icon} fill={iconFill} />
             <Fit font={font} x={textX} y={y} size={size} max={(row.wide ? width : columnWidth) - (textX - left) - 4} fill={fill}>
               {row.text}
             </Fit>

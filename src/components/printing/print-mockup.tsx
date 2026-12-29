@@ -5,7 +5,8 @@ import * as React from "react";
 import { activeOptions, getPrintSection, type PrintChoice, type SectionId } from "@/lib/printing/catalog";
 import type { PrintDetails } from "@/lib/printing/share";
 import { cn } from "@/lib/utils";
-import { FONT_FAMILY, type Art, type PrintLogo } from "./art-kit";
+import type { PrintLogo } from "@/lib/printing/logo";
+import { FONT_FAMILY, type Art } from "./art-kit";
 import { CardBack, CardFront } from "./card-art";
 import {
   CalendarArt,

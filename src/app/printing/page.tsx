@@ -31,7 +31,7 @@ export default function PrintingPage() {
           Office printing with your name on it
         </h1>
         <p className="mt-3 max-w-[720px] text-base leading-7 text-muted-foreground md:text-lg md:leading-8">
-          Type your company name, add your logo and see it on every item before you order.
+          Add your logo and details, and see them on every item before you order.
         </p>
         <PrintStudio />
         <section aria-labelledby="print-how" className="mt-16 rounded-3xl border border-hairline bg-surface-tint p-6 sm:p-8 md:p-10">

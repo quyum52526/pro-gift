@@ -53,7 +53,7 @@ export function PrintDesignView() {
   return (
     <div>
       <h1 className="text-3xl font-bold tracking-tight text-ink">{section.title}</h1>
-      <p className="mt-2 text-muted-foreground">{design.details.company || "Customer"}&apos;s design.{design.logoName && " The logo here is a placeholder until the file arrives."}</p>
+      <p className="mt-2 text-muted-foreground">{design.details.company || design.details.name || "Customer"}&apos;s design.{design.logoName && " The logo here is a placeholder until the file arrives."}</p>
       <div className={`mt-6 grid gap-5 ${sides.length > 1 ? "md:grid-cols-2" : "max-w-[720px]"}`}>
         {sides.map((flipped) => (
           <PrintMockup

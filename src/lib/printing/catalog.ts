@@ -68,8 +68,8 @@ export const PRINT_SECTIONS: readonly PrintSection[] = [
     base: [700, 1100],
     options: [
       { id: "die", label: "Die cut", help: "The card is cut to a special shape instead of a plain rectangle.", price: [500, 900] },
-      { id: "emboss", label: "Emboss", help: "Your logo and company name are raised, so you can feel them.", price: [500, 900], finish: true, only: ["paper"] },
-      { id: "uv", label: "Spot UV", help: "The background pattern gets a glossy coat that catches the light on the matte card.", price: [400, 700], finish: true, only: ["paper"] },
+      { id: "emboss", label: "Emboss", help: "Your logo is raised, so you can feel them.", price: [500, 900], finish: true, only: ["paper"] },
+      { id: "uv", label: "Spot UV", help: "The background pattern, or the logo on plain designs, gets a glossy coat that catches the light on the matte card.", price: [400, 700], finish: true, only: ["paper"] },
       { id: "foil", label: "Gold foil", help: "Your logo and accents are stamped in shiny metallic gold.", price: [900, 1600], finish: true, defaultOn: true },
       { id: "round", label: "Round corners", help: "All four corners are cut round.", price: [150, 300], only: ["paper"] },
       { id: "thick", label: "Thick card (350 gsm)", help: "A heavier, stiffer card. Look at the edge.", price: [200, 400], only: ["paper"] },
@@ -126,8 +126,8 @@ export const PRINT_SECTIONS: readonly PrintSection[] = [
     options: [
       { id: "gloss", label: "Gloss lamination", help: "A shiny protective film. Without it the folder is matte.", price: [0, 500] },
       { id: "uv", label: "Spot UV", help: "A glossy pattern that stands out on the matte cover.", price: [2500, 4000] },
-      { id: "foil", label: "Gold foil", help: "Your logo and company name are stamped in metallic gold.", price: [4000, 7000] },
-      { id: "emboss", label: "Emboss", help: "Your logo and company name are raised from the cover.", price: [3000, 5000] },
+      { id: "foil", label: "Gold foil", help: "Your logo is stamped in metallic gold.", price: [4000, 7000] },
+      { id: "emboss", label: "Emboss", help: "Your logo is raised from the cover.", price: [3000, 5000] },
     ],
     templates: [
       { id: "noir", name: "Noir" },
@@ -152,7 +152,7 @@ export const PRINT_SECTIONS: readonly PrintSection[] = [
       { id: "colour", label: "Full colour", help: "Printed in four colours. Untick it for one-colour printing.", price: [1500, 2200], defaultOn: true },
       { id: "flap", label: "Printed flap", help: "The flap on the back carries your colour, pattern and logo.", price: [600, 1000], defaultOn: true },
       { id: "window", label: "Address window", help: "A clear window shows the address printed on your letter.", price: [800, 1200] },
-      { id: "foil", label: "Gold foil logo", help: "Your logo and company name are stamped in metallic gold.", price: [2500, 4000] },
+      { id: "foil", label: "Gold foil logo", help: "Your logo is stamped in metallic gold.", price: [2500, 4000] },
     ],
     templates: [
       { id: "noir", name: "Noir" },
@@ -180,7 +180,7 @@ export const PRINT_SECTIONS: readonly PrintSection[] = [
     options: [
       { id: "twelve", label: "One month per page", help: "12 pages instead of 6, so each month gets its own page.", price: [35, 55] },
       { id: "gloss", label: "Gloss lamination", help: "A shiny protective film on every page.", price: [8, 15] },
-      { id: "foil", label: "Gold foil logo", help: "Your logo and company name are stamped in metallic gold.", price: [15, 25] },
+      { id: "foil", label: "Gold foil logo", help: "Your logo is stamped in metallic gold.", price: [15, 25] },
     ],
     templates: [
       { id: "emerald", name: "Emerald deco" },

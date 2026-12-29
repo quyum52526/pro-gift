@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { FONT_FAMILY, luminance, mix, readableOnDark, readableOnPaper, type Art } from "./art-kit";
+import { luminance, mix, readableOnDark, readableOnPaper, type Art } from "./art-kit";
 
 /** Visiting cards are drawn at 340 × 200. */
 export const CARD_WIDTH = 340;
@@ -150,37 +150,6 @@ export function Contours({ width = CARD_WIDTH, height = CARD_HEIGHT, ...props }:
         return <path key={row} d={`M${points[0]}${points.slice(1).map((point, index) => (index % 2 === 0 ? `Q${point}` : ` ${point}`)).join("")}`} />;
       })}
     </Lines>
-  );
-}
-
-/** Very large pale initial, or the logo itself, used as a watermark. */
-export function Ghost({ art, scheme, glossy, x, y, size }: PatternProps & { x: number; y: number; size: number }) {
-  if (art.logo?.transparent) {
-    return (
-      <g opacity={scheme.dark ? 0.12 : 0.07} style={{ filter: "grayscale(1)" }}>
-        <image href={art.logo.url} x={x - size * 0.36} y={y - size * 0.72} width={size * 0.72} height={size * 0.72} />
-      </g>
-    );
-  }
-  const letter = {
-    x,
-    y,
-    textAnchor: "middle" as const,
-    fontSize: size,
-    fontWeight: 600,
-    fontFamily: FONT_FAMILY.serif,
-    children: (art.details.company.trim()[0] ?? "L").toUpperCase(),
-  };
-  return (
-    <>
-      <text {...letter} fill={scheme.tone} opacity={scheme.paper ? 0.75 : 0.16} />
-      {glossy && (
-        <>
-          <text {...letter} fill="#000000" fillOpacity={scheme.dark ? 0 : 0.08} />
-          <text {...letter} fill={art.gloss} />
-        </>
-      )}
-    </>
   );
 }
 

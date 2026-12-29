@@ -15,6 +15,7 @@ import {
   type PrintSection,
   type SectionId,
 } from "@/lib/printing/catalog";
+import { type PrintLogo, readLogo, releaseLogo } from "@/lib/printing/logo";
 import {
   buildPrintWhatsAppUrl,
   EMPTY_DETAILS,
@@ -23,7 +24,6 @@ import {
   type SharedPrintDesign,
 } from "@/lib/printing/share";
 import { cn, formatPriceRange } from "@/lib/utils";
-import type { PrintLogo } from "./art-kit";
 import { PrintMockup } from "./print-mockup";
 
 const LOGO_TYPES = ["image/png", "image/svg+xml", "image/jpeg", "image/webp"];
@@ -47,7 +47,7 @@ const SAMPLE: PrintDetails = {
 
 const MORE_FIELDS: { field: keyof PrintDetails; label: string; placeholder: string; type?: string }[] = [
   { field: "phone", label: "Mobile", placeholder: "01XXX-XXXXXX", type: "tel" },
-  { field: "whatsapp", label: "WhatsApp", placeholder: "01XXX-XXXXXX", type: "tel" },
+  { field: "whatsapp", label: "WhatsApp, if different", placeholder: "Goes under the mobile number", type: "tel" },
   { field: "email", label: "Email", placeholder: "info@company.com", type: "email" },
   { field: "website", label: "Website", placeholder: "www.company.com" },
   { field: "facebook", label: "Facebook", placeholder: "/yourpage" },
@@ -66,37 +66,12 @@ const quietButton =
 
 type Choices = Record<SectionId, PrintChoice>;
 
-/** Logos with a see-through corner can be stamped in foil along their own shape. */
-function readLogo(file: File): Promise<PrintLogo> {
-  const url = URL.createObjectURL(file);
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 24;
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      let transparent = false;
-      if (context) {
-        context.drawImage(image, 0, 0, 24, 24);
-        transparent = [[0, 0], [23, 0], [0, 23], [23, 23]].some(([x, y]) => context.getImageData(x, y, 1, 1).data[3] < 40);
-      }
-      resolve({ url, fileName: file.name, transparent });
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("unreadable"));
-    };
-    image.src = url;
-  });
-}
-
 export function PrintStudio() {
   const [details, setDetails] = React.useState(EMPTY_DETAILS);
   const [logo, setLogo] = React.useState<PrintLogo | null>(null);
   const [logoError, setLogoError] = React.useState<string | null>(null);
   const [brand, setBrand] = React.useState<string | null>(null);
   const [more, setMore] = React.useState(false);
-  const [sameNumber, setSameNumber] = React.useState(true);
   const [missing, setMissing] = React.useState<"company" | "name" | null>(null);
   const [choices, setChoices] = React.useState<Choices>(
     () => Object.fromEntries(PRINT_SECTIONS.map((section) => [section.id, defaultChoice(section)])) as Choices,
@@ -105,17 +80,16 @@ export function PrintStudio() {
   const companyInput = React.useRef<HTMLInputElement>(null);
   const nameInput = React.useRef<HTMLInputElement>(null);
 
-  const logoUrl = logo?.url;
   React.useEffect(() => {
-    if (!logoUrl) return;
-    return () => URL.revokeObjectURL(logoUrl);
-  }, [logoUrl]);
+    if (!logo) return;
+    return () => releaseLogo(logo);
+  }, [logo]);
 
-  const own: PrintDetails = { ...details, whatsapp: sameNumber ? details.phone : details.whatsapp };
+  const own = details;
   // Samples fill the card only until the customer adds any contact detail of their own.
   const anyContact = MORE_FIELDS.some(({ field }) => own[field].trim());
   const shown: PrintDetails = {
-    ...(anyContact ? own : { ...own, phone: SAMPLE.phone, whatsapp: SAMPLE.phone, email: SAMPLE.email, website: SAMPLE.website, tagline: SAMPLE.tagline }),
+    ...(anyContact ? own : { ...own, phone: SAMPLE.phone, email: SAMPLE.email, website: SAMPLE.website, tagline: SAMPLE.tagline }),
     name: own.name.trim() || SAMPLE.name,
     company: own.company.trim() || SAMPLE.company,
     title: own.title.trim() || (own.name.trim() ? "" : SAMPLE.title),
@@ -132,6 +106,7 @@ export function PrintStudio() {
     if (file.size > MAX_LOGO_BYTES) return setLogoError("This file is larger than 5 MB.");
     try {
       setLogo(await readLogo(file));
+      if (missing === "company") setMissing(null);
       setLogoError(null);
     } catch {
       setLogoError("This image could not be opened. Try a PNG or JPG file.");
@@ -140,7 +115,7 @@ export function PrintStudio() {
 
   /** False, with the empty field focused, until the section's required details are in. */
   const ready = (section: PrintSection) => {
-    const empty = !own.company.trim() ? "company" : section.needsName && !own.name.trim() ? "name" : null;
+    const empty = !logo && !own.company.trim() ? "company" : section.needsName && !own.name.trim() ? "name" : null;
     setMissing(empty);
     if (!empty) return true;
     const input = empty === "company" ? companyInput.current : nameInput.current;
@@ -164,7 +139,7 @@ export function PrintStudio() {
       />
       {missing === field && (
         <span id={`print-${field}-error`} role="alert" className="mt-1 block text-sm font-normal text-red-700">
-          {field === "company" ? "Add your company name first." : "Add the name for the card first."}
+          {field === "company" ? "Add your logo or company name first." : "Add the name for the card first."}
         </span>
       )}
     </label>
@@ -176,9 +151,6 @@ export function PrintStudio() {
         <h2 id="print-details" className="text-xl font-bold text-ink">Your details</h2>
         <p className="mt-1 text-sm text-muted-foreground">Fill these in once. Every design below updates as you type.</p>
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {textField("company", "Company", SAMPLE.company, companyInput)}
-          {textField("name", "Name", SAMPLE.name, nameInput)}
-          {textField("title", "Designation", SAMPLE.title)}
           <div className="text-sm font-medium text-ink">
             <span id="print-logo-label">Logo</span>
             <input
@@ -205,9 +177,12 @@ export function PrintStudio() {
               )}
             </div>
             <p className={cn("mt-1 text-xs font-normal", logoError ? "text-red-700" : "text-muted-foreground")} role={logoError ? "alert" : undefined}>
-              {logoError ?? "A PNG with a clear background looks best. It stays on your device."}
+              {logoError ?? "Your logo is printed alone, without the company name beside it. A PNG with a clear background looks best."}
             </p>
           </div>
+          {textField("company", "Company, if you have no logo", SAMPLE.company, companyInput)}
+          {textField("name", "Name", SAMPLE.name, nameInput)}
+          {textField("title", "Designation", SAMPLE.title)}
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -239,25 +214,12 @@ export function PrintStudio() {
         </div>
 
         <div id="print-more" hidden={!more} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {MORE_FIELDS.map(({ field, label, placeholder, type = "text" }) =>
-            field === "whatsapp" ? (
-              <div key={field} className="text-sm font-medium text-ink">
-                <label>
-                  {label}
-                  <input type={type} value={sameNumber ? details.phone : details.whatsapp} disabled={sameNumber} maxLength={MAX_DETAIL_LENGTH} placeholder={placeholder} onChange={(event) => update(field, event.target.value)} className={cn(inputClass, "disabled:bg-surface-tint disabled:text-muted-foreground")} />
-                </label>
-                <label className="mt-1.5 flex items-center gap-2 text-xs font-normal">
-                  <input type="checkbox" checked={sameNumber} onChange={(event) => setSameNumber(event.target.checked)} className="size-4 accent-teal" />
-                  Same as mobile
-                </label>
-              </div>
-            ) : (
-              <label key={field} className="block text-sm font-medium text-ink">
-                {label}
-                <input type={type} value={details[field]} maxLength={MAX_DETAIL_LENGTH} placeholder={placeholder} onChange={(event) => update(field, event.target.value)} className={inputClass} />
-              </label>
-            ),
-          )}
+          {MORE_FIELDS.map(({ field, label, placeholder, type = "text" }) => (
+            <label key={field} className="block text-sm font-medium text-ink">
+              {label}
+              <input type={type} value={details[field]} maxLength={MAX_DETAIL_LENGTH} placeholder={placeholder} onChange={(event) => update(field, event.target.value)} className={inputClass} />
+            </label>
+          ))}
           <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-4">All of these are optional. Only what you fill in is printed.</p>
         </div>
       </section>
