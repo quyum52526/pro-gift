@@ -90,7 +90,7 @@ export function PrintStudio() {
   const shown: PrintDetails = {
     ...(anyContact ? own : { ...own, phone: SAMPLE.phone, email: SAMPLE.email, website: SAMPLE.website, tagline: SAMPLE.tagline }),
     name: own.name.trim() || SAMPLE.name,
-    company: own.company.trim() || SAMPLE.company,
+    company: own.company.trim() || "Your Logo",
     title: own.title.trim() || (own.name.trim() ? "" : SAMPLE.title),
   };
 
