@@ -502,9 +502,9 @@ function UploadField({ label, button, fileName, types, hint, onPick, onRemove }:
 function PaperColours({ name, value, onChange }: { name: string; value: string | null; onChange: (colour: string | null) => void }) {
   const custom = value !== null && !PAPER_COLOURS.some((colour) => colour.value === value);
   const ring = "ring-2 ring-teal ring-offset-2 ring-offset-surface";
-  const dot = "size-7 rounded-full border border-ink/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal";
+  const dot = "size-7 shrink-0 rounded-full border border-ink/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal";
   return (
-    <div role="group" aria-label={`Colour of ${name}`} className="flex flex-wrap items-center gap-2">
+    <div role="group" aria-label={`Colour of ${name}`} className="flex items-center gap-1.5">
       <span className="mr-0.5 text-sm text-ink">Colour</span>
       {PAPER_COLOURS.map((colour) => (
         <button
@@ -526,7 +526,7 @@ function PaperColours({ name, value, onChange }: { name: string; value: string |
         <input type="color" aria-label="Any colour" value={value ?? "#1f6f8b"} onChange={(event) => onChange(event.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
       </label>
       {value && (
-        <button type="button" title="Original colour" aria-label="Back to the original colour" onClick={() => onChange(null)} className="ml-auto flex size-7 items-center justify-center rounded-full text-teal hover:text-teal-dark focus-visible:outline-2 focus-visible:outline-teal">
+        <button type="button" title="Original colour" aria-label="Back to the original colour" onClick={() => onChange(null)} className="ml-auto flex size-7 shrink-0 items-center justify-center rounded-full text-teal hover:text-teal-dark focus-visible:outline-2 focus-visible:outline-teal">
           <RotateCcw className="size-4" aria-hidden />
         </button>
       )}
