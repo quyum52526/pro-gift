@@ -275,6 +275,17 @@ interface ContactsProps {
   font?: PrintFont;
 }
 
+/** Splits a long address in two near its middle, at a comma where there is one. */
+function inTwoLines(text: string): string[] {
+  const breaks = [...text.matchAll(/,\s*|\s+/g)].map((match) => ({
+    end: match.index + match[0].length,
+    cost: Math.abs(match.index - text.length / 2) + (match[0].startsWith(",") ? 0 : text.length * 0.15),
+  }));
+  if (breaks.length === 0) return [text];
+  const { end } = breaks.reduce((best, next) => (next.cost < best.cost ? next : best));
+  return [text.slice(0, end).trim(), text.slice(end).trim()].filter(Boolean);
+}
+
 export function Contacts({ rows, x, bottom, width, columns = 1, size = 10.2, gap = 16, fill, iconFill, font = "sans" }: ContactsProps) {
   // Columns fill downwards, so the WhatsApp number always sits right under the phone number.
   const narrow = rows.filter((row) => columns === 1 || !row.wide);
@@ -286,19 +297,29 @@ export function Contacts({ rows, x, bottom, width, columns = 1, size = 10.2, gap
   ];
   const lastLine = Math.max(0, ...cells.map(({ line }) => line));
   const columnWidth = width / columns;
+  const indent = size * 1.05 + 5;
+  const address = rows.find((row) => row.wide);
+  // An address that would have to shrink much gets a second line instead.
+  const addressLines = address && textWidth(address.text, 400, font, 0) * size > (width - indent - 4) * 1.3 ? inTwoLines(address.text) : null;
+  // Both lines take the size that the longer one needs.
+  const addressSize = Math.min(size, ...(addressLines ?? []).map((line) => (width - indent - 4) / textWidth(line, 400, font, 0)));
+  const lineHeight = addressSize * 1.15;
+  const lift = addressLines ? (addressLines.length - 1) * lineHeight : 0;
   return (
     <g>
       {cells.map(({ row, column: at, line: lineAt }) => {
         const left = x + at * columnWidth;
-        const y = bottom - (lastLine - lineAt) * gap;
+        const y = bottom - lift - (lastLine - lineAt) * gap;
         const icon = size * 1.05;
         const textX = left + icon + 5;
         return (
           <g key={row.text + at + lineAt}>
             <ContactIcon icon={row.icon} x={left} y={y - icon * 0.86} size={icon} fill={iconFill} />
-            <Fit font={font} x={textX} y={y} size={size} max={(row.wide ? width : columnWidth) - (textX - left) - 4} fill={fill}>
-              {row.text}
-            </Fit>
+            {(row === address && addressLines ? addressLines : [row.text]).map((line, index) => (
+              <Fit key={index} font={font} x={textX} y={y + index * lineHeight} size={row === address && addressLines ? Math.max(addressSize, size * 0.6) : size} max={(row.wide ? width : columnWidth) - (textX - left) - 4} fill={fill}>
+                {line}
+              </Fit>
+            ))}
           </g>
         );
       })}

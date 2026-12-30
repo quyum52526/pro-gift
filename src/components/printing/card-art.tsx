@@ -41,20 +41,20 @@ export function CardFront({ template, art, scheme, finished }: CardArtProps) {
             <Mark {...mark} x={33} y={tagline ? 42 : 46} width={122} height={tagline ? 98 : 108} align="middle" />
           </g>
           <Fit font="fine" x={94} y={157} size={7} max={122} textAnchor="middle" fill={scheme.soft}>{tagline}</Fit>
-          <path d="M168 46V154" stroke={metal} strokeWidth={0.7} />
-          <Diamond x={168} y={100} fill={metal} />
-          <Fit least={0.34} font="serif" weight={600} x={184} y={62} size={20} max={right - 200 + (die ? 14 : 0)} fill={scheme.ink}>{name}</Fit>
-          <Caps x={184} y={75} size={6.6} max={right - 198} fill={metal}>{title}</Caps>
-          <Contacts {...contacts} x={184} bottom={154} width={right - 192} />
+          <path d="M168 36V166" stroke={metal} strokeWidth={0.7} />
+          <Diamond x={168} y={101} fill={metal} />
+          <Fit least={0.34} font="serif" weight={600} x={184} y={50} size={20} max={right - 200 + (die ? 14 : 0)} fill={scheme.ink}>{name}</Fit>
+          <Caps x={184} y={63} size={6.6} max={right - 198} fill={metal}>{title}</Caps>
+          <Contacts {...contacts} x={184} bottom={165} width={right - 192} />
         </>
       );
     case "ivory":
       return (
         <>
           <g {...raised}><Mark {...mark} x={right - 132} y={42} width={126} height={116} align="middle" glossy={glossy} /></g>
-          <Fit least={0.34} font="serif" weight={600} x={24} y={56} size={24} max={right - 172} fill={scheme.ink}>{name}</Fit>
-          <Caps x={24.5} y={71} size={7} max={right - 172} fill={metal}>{title}</Caps>
-          <path d="M24 82H56" stroke={metal} strokeWidth={1.1} />
+          <Fit least={0.34} font="serif" weight={600} x={24} y={47} size={24} max={right - 172} fill={scheme.ink}>{name}</Fit>
+          <Caps x={24.5} y={62} size={7} max={right - 172} fill={metal}>{title}</Caps>
+          <path d="M24 73H56" stroke={metal} strokeWidth={1.1} />
           <Contacts {...contacts} x={24} bottom={175} width={right - 168} />
         </>
       );
@@ -69,8 +69,8 @@ export function CardFront({ template, art, scheme, finished }: CardArtProps) {
             <circle cx={64} cy={100} r={55} fill={scheme.paper ?? (scheme.dark ? "#3a302a" : "#efe8dc")} stroke={metal} strokeWidth={1} />
             <g {...raised}><Mark {...mark} {...roundSpace(art, scheme.dark, 64, 100, 55)} /></g>
           </g>
-          <Fit least={0.34} font="serif" weight={600} x={147} y={64} size={23} max={right - 147} fill={scheme.ink}>{name}</Fit>
-          <Caps x={148} y={78} size={6.8} max={right - 148} fill={metal}>{title}</Caps>
+          <Fit least={0.34} font="serif" weight={600} x={147} y={44} size={23} max={right - 147} fill={scheme.ink}>{name}</Fit>
+          <Caps x={148} y={58} size={6.8} max={right - 148} fill={metal}>{title}</Caps>
           <Contacts {...contacts} x={148} bottom={172} width={right - 148} gap={rows.length > 5 ? 12.4 : 13.4} />
         </>
       );
@@ -99,9 +99,9 @@ export function CardFront({ template, art, scheme, finished }: CardArtProps) {
           <g {...raised}>
             <Mark {...mark} x={13} y={42} width={96} height={116} align="middle" dark={side.dark} fill={side.metal} foil={side.dark ? art.foil : art.foilDeep} />
           </g>
-          <Fit least={0.34} font="fine" weight={400} x={143} y={52} size={20} max={right - 143} fill={scheme.ink}>{name}</Fit>
-          <Caps x={143.5} y={67} size={6.8} max={right - 143} fill={metal}>{title}</Caps>
-          <path d="M144 82H166" stroke={metal} strokeWidth={1.6} />
+          <Fit least={0.34} font="fine" weight={400} x={143} y={44} size={20} max={right - 143} fill={scheme.ink}>{name}</Fit>
+          <Caps x={143.5} y={59} size={6.8} max={right - 143} fill={metal}>{title}</Caps>
+          <path d="M144 74H166" stroke={metal} strokeWidth={1.6} />
           <Contacts {...contacts} x={144} bottom={176} width={right - 144} />
         </>
       );
