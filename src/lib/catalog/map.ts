@@ -3,6 +3,16 @@ import { rowCategories, type ProductRow } from "./types";
 
 const LEAD_TIME_LABEL = "Lead time";
 
+/** Auto-generated alt text saved while the product name was still a slug, e.g. "water-bottle-01 – image 1". */
+const STALE_SLUG_ALT = /^[a-z0-9]+(?:-[a-z0-9]+)+ \u2013 image (\d+)$/;
+
+/** Rebuilds a stale slug alt from the current product name; any other alt is returned unchanged. */
+function currentAlt(alt: string | undefined, productName: string): string | undefined {
+  const text = alt?.trim();
+  const stale = text?.match(STALE_SLUG_ALT);
+  return stale ? `${productName} \u2013 image ${stale[1]}` : text;
+}
+
 /** Placeholder category for products filed under none; it has no category page. */
 export const UNCATEGORISED_SLUG = "uncategorised";
 const UNCATEGORISED = { name: "Uncategorised", slug: UNCATEGORISED_SLUG };
@@ -37,7 +47,7 @@ export function rowToProduct(row: ProductRow): Product {
     moq: row.moq,
     images: row.images.map(({ src, alt, printArea }, index) => ({
       src,
-      alt: alt?.trim() || fallbackAlt(index),
+      alt: currentAlt(alt, row.name) || fallbackAlt(index),
       printArea,
     })),
     videoUrl: row.video_url ?? undefined,
