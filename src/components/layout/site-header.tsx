@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Gift } from "lucide-react";
 
 import { hasOccasions } from "@/data/occasions";
 import { getCategories } from "@/data/products";
@@ -48,8 +49,9 @@ export async function SiteHeader() {
             {showOccasions && (
               <Link
                 href="/occasions"
-                className="hidden px-2 text-xs leading-4 font-semibold tracking-[0.08em] text-ink uppercase transition-colors hover:text-teal lg:inline-flex"
+                className="mr-1 hidden min-h-10 items-center gap-1.5 rounded-full bg-gold px-4 text-xs leading-4 font-bold tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-gold lg:inline-flex"
               >
+                <Gift className="size-4" aria-hidden />
                 Occasions
               </Link>
             )}
