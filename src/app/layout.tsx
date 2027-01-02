@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 
+import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { MobileActionBar } from "@/components/layout/mobile-action-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -125,6 +126,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <Suspense fallback={null}>
           <MobileActionBar />
+        </Suspense>
+        <Suspense fallback={null}>
+          <GoogleAnalytics />
         </Suspense>
       </body>
     </html>
