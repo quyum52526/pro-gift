@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { WhatsAppIcon } from "@/components/product/whatsapp-icon";
+import { trackWhatsAppClick } from "@/lib/analytics";
 import { buildCorporateInquiryWhatsAppUrl } from "@/lib/whatsapp";
 
 const DELIVERY_AREAS = [
@@ -87,6 +88,7 @@ export function CorporateGiftInquiryForm({ sourcePath }: { sourcePath: string })
 
     setSubmittedUrl(whatsappUrl);
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    trackWhatsAppClick();
   }
 
   return (
