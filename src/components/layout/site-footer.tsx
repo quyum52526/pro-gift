@@ -141,7 +141,12 @@ export async function SiteFooter() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-5 border-t border-surface/20 pt-7">
-          <p className="text-sm leading-5">© {year} Pro Gift · Corporate Gift Shop</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <p className="text-sm leading-5">© {year} Pro Gift · Corporate Gift Shop</p>
+            <Link href="/privacy" className="pg-flink">
+              Privacy Policy
+            </Link>
+          </div>
           <BackToTop />
         </div>
       </div>
